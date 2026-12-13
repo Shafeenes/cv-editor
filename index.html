@@ -34,6 +34,8 @@ textarea{min-height:92px;resize:vertical}
 .period{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.period input{min-height:44px}
 label.check{flex-direction:row;align-items:center;gap:10px;min-height:44px;font-size:.95rem;color:var(--fg)}.check input{width:22px;height:22px}
 input:disabled{opacity:.45}.shown{font-size:.82rem;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.custom{border-color:var(--accent)}select{font:16px var(--body);width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 </style>
 <div class="wrap">
   <h1 style="display:flex;align-items:center;gap:10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="40" height="40" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0f5c8c"/><path d="M136 88h168l80 80v236a20 20 0 0 1-20 20H136a20 20 0 0 1-20-20V108a20 20 0 0 1 20-20z" fill="#fff"/><path d="M304 88l80 80h-60a20 20 0 0 1-20-20z" fill="#b9d8ec"/><text x="228" y="262" font-family="Arial,Helvetica,sans-serif" font-size="120" font-weight="700" text-anchor="middle" fill="#0f5c8c">CV</text><path d="M160 308h150M160 352h110" stroke="#9fb6c6" stroke-width="20" stroke-linecap="round" fill="none"/><g transform="translate(360 362) rotate(45)"><path d="M-30-90h60V45L0 90-30 45z" fill="#f2a93b" stroke="#0f5c8c" stroke-width="14" stroke-linejoin="round"/><path d="M-13 65L0 85 13 65z" fill="#17222d"/></g></svg>CV editor</h1>
@@ -481,22 +483,53 @@ function period(box,job,id){
 }
 function build(){
   const root=$('edit');root.textContent='';
-  const sec=t=>{const s=el('section',root);el('h2',s,t);return s};
+  let num=0;const sec=t=>{const s=el('section',root);el('h2',s,t==='Personal details'||t==='Add your own section'?t:(++num)+'. '+t);return s};
   const one=(title,k,label,rows)=>field(sec(title),d,[k,label,rows],k);
   const list=key=>{const[title,noun,fields]=LISTS[key],s=sec(title);
     d[key].forEach((item,n)=>{const box=el('div',s);box.className='item';fields.forEach(f=>f[0]==='dates'?period(box,item,key+n):field(box,item,f,key+n+f[0]));
       const r=el('button',box,'Remove this '+noun);r.className='remove';r.onclick=()=>{d[key].splice(n,1);save();build()}});
     el('button',s,'Add '+noun).onclick=()=>{d[key].push({});save();build()}};
-  const s=sec('Personal details');[['name','Full name'],['title','Position (shown below your name)'],['location','Location line'],['phone','Phone'],['email','Email']].forEach(f=>field(s,d,f,f[0]));
-  one('Professional Summary','summary','Summary',7);
-  one('Key Skills','skills','Type one skill per line. The first 3 make the top row, the next 3 the second row.',9);
-  const box=$('skills'),grid=el('div',box.closest('section'));grid.id='skillgrid';grid.setAttribute('aria-label','How your skills appear on the CV');
-  const show=()=>{grid.textContent='';box.value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(t=>el('span',grid,'✓ '+t))};
-  box.addEventListener('input',show);el('strong',box.closest('section'),'On your CV:').after(grid);show();
-  list('exp');list('edu');
-  one('Software Skills','software','One per line',6);
-  one('Languages','languages','One per line',3);
-  one('Interests','interests','Interests',5);
+  sec('Personal details');const pd=root.lastChild;[['name','Full name'],['title','Position (shown below your name)'],['location','Location line'],['phone','Phone'],['email','Email']].forEach(f=>field(pd,d,f,f[0]));
+  d.extra=Array.isArray(d.extra)?d.extra:[];
+  const R={
+    summary:()=>one('Professional Summary','summary','Summary',7),
+    skills:()=>{one('Key Skills','skills','Type one skill per line. The first 3 make the top row, the next 3 the second row.',9);
+      const box=$('skills'),grid=el('div',box.closest('section'));grid.id='skillgrid';grid.setAttribute('aria-label','How your skills appear on the CV');
+      const show=()=>{grid.textContent='';box.value.split('\n').map(x=>x.trim()).filter(Boolean).forEach(t=>el('span',grid,'✓ '+t))};
+      box.addEventListener('input',show);el('strong',box.closest('section'),'On your CV:').after(grid);show()},
+    exp:()=>list('exp'),edu:()=>list('edu'),
+    software:()=>one('Software Skills','software','One per line',6),
+    languages:()=>one('Languages','languages','One per line',3),
+    interests:()=>one('Interests','interests','Interests',5)};
+  const custom=a=>d.extra.forEach((x,n)=>{if((x.after||'interests')===a)renderExtra(x,n,sec)});
+  custom('top');ORDER.forEach(k=>{R[k]();custom(k)});
+  addBox(sec);
+}
+const ORDER=['summary','skills','exp','edu','software','languages','interests'];
+const NAMES={top:'Personal details (top of CV)',summary:'Professional Summary',skills:'Key Skills',exp:'Experience',edu:'Education',software:'Software Skills',languages:'Languages',interests:'Interests'};
+const PRESETS=['Publications','Patents','Copyrights','References','Certifications'];
+function renderExtra(x,n,sec){
+  const s=sec(x.heading||'New section'),id='x'+n,h2=s.querySelector('h2'),pre=h2.textContent.replace(/[^.]*$/,'').trim()?h2.textContent.split('. ')[0]+'. ':'';
+  s.classList.add('custom');
+  field(s,x,['heading','Section heading (for example Certifications)'],id+'heading');
+  $(id+'heading').addEventListener('input',e=>h2.textContent=pre+(e.target.value||'New section'));
+  const l=el('label',s,'Place this section after'),pick=el('select',l);pick.id=id+'after';
+  for(const[k,t]of Object.entries(NAMES)){const o=el('option',pick,t);o.value=k}
+  pick.value=x.after||'interests';pick.onchange=()=>{x.after=pick.value;save();build()};
+  x.items.forEach((item,i)=>{const box=el('div',s);box.className='item';
+    field(box,item,['title',x.heading==='References'?'Name':'Title'],id+i+'title');
+    const dl=el('label',box,'Date (optional)'),date=el('input',dl);date.type='month';date.id=id+i+'date';date.value=item.date||'';date.onchange=()=>{item.date=date.value;save()};
+    field(box,item,['text',x.heading==='References'?'Position, company, phone, email':'Description (optional)',3],id+i+'text');
+    const r=el('button',box,'Remove this entry');r.className='remove';r.onclick=()=>{x.items.splice(i,1);save();build()}});
+  el('button',s,'Add entry').onclick=()=>{x.items.push({});save();build()};
+  const gone=el('button',s,'Remove this section');gone.className='remove';
+  let armed=0;gone.onclick=()=>{if(!armed){gone.textContent='Tap again to remove it';armed=setTimeout(()=>{armed=0;gone.textContent='Remove this section'},4000);return}clearTimeout(armed);d.extra.splice(n,1);save();build()};
+}
+function addBox(sec){
+  const add=sec('Add your own section'),row=el('div',add);row.className='chips';
+  el('p',add,'It is added after Key Skills. You can move it afterwards.').className='shown';
+  [...PRESETS,'Other heading'].forEach(name=>{if(d.extra.some(x=>x.heading===name))return;
+    el('button',row,'+ '+name).onclick=()=>{d.extra.push({heading:name==='Other heading'?'':name,after:'skills',items:[{}]});save();build();const n=d.extra.length-1;$('x'+n+(name==='Other heading'?'heading':'0title')).focus()}});
 }
 /* One layout, in points on US Letter, drives both the preview and the PDF. */
 const W=612,H=792,L=45,R=567;
@@ -530,13 +563,14 @@ function layout(){
     text(S.upper?t.toUpperCase():t,L,y,14,'bold',S.sp*(S.sp?1:0),S.head);
     if(S.rule){page().push({line:S.head,x:L,y:y+5,x2:R});y+=3}};
   const para=(t,style,lead)=>{v(t).split('\n').forEach((part,i)=>wrap(part,z,style,R-L).forEach((ln,j)=>{next(i||j?19*k:lead);text(ln,L,y,z,style)}))};
-  if(v(d.summary)){heading('Professional Summary',60);para(d.summary,'normal',24*k)}
-  const sk=lines(d.skills);
+  const B={};
+  B.summary=()=>{if(v(d.summary)){heading('Professional Summary',60);para(d.summary,'normal',24*k)}};
+  B.skills=()=>{const sk=lines(d.skills);
   if(sk.length){heading('Key Skills',70);y+=3;const per=Math.ceil(sk.length/3),X=[78,253,417],CW=[150,140,134];
     for(let r=0;r<per;r++){const cells=[0,1,2].map(c=>sk[r*3+c]?wrap(sk[r*3+c],z,'normal',CW[c]):null);
       const h=Math.max(...cells.map(c=>c?c.length:0));next(19*Math.max(k,.74)+(h-1)*14);const top=y-(h-1)*14;
-      cells.forEach((c,i)=>{if(!c)return;page().push({tick:S.ink,x:X[i],y:top});c.forEach((ln,j)=>text(ln,X[i]+17,top+j*14))})}}
-  const jobs=d.exp.filter(j=>['role','org','dates','about','points'].some(k=>v(j[k])));
+      cells.forEach((c,i)=>{if(!c)return;page().push({tick:S.ink,x:X[i],y:top});c.forEach((ln,j)=>text(ln,X[i]+17,top+j*14))})}}};
+  B.exp=()=>{const jobs=d.exp.filter(j=>['role','org','dates','about','points'].some(k=>v(j[k])));
   if(jobs.length){heading('Experience',110);jobs.forEach((j,n)=>{
     if(n)next(15*k);next((n?19:24)*k);room(60);
     const role=v(j.role),rest=[v(j.org),v(j.dates)].filter(Boolean).join(' | '),tail=(role&&v(j.org)?', ':role&&rest?' | ':'')+rest;
@@ -544,13 +578,23 @@ function layout(){
     if(role)text(role,L,y,z,'bold');
     if(rw+width(tail,z,'normal')<=R-L){if(tail)text(tail,L+rw,y)}else wrap(rest,z,'normal',R-L).forEach(ln=>{next(15*k);text(ln,L,y)});
     if(v(j.about))para(j.about,'italic',19*k);
-    lines(j.points).forEach((p,i)=>wrap(p,z,'normal',R-92).forEach((ln,n2)=>{next((i||n2?15:20)*Math.max(k,.74));if(!n2)page().push({square:S.ink,x:74,y});text(ln,92,y)}))})}
-  const edu=d.edu.filter(e=>v(e.role)||v(e.org));
+    lines(j.points).forEach((p,i)=>wrap(p,z,'normal',R-92).forEach((ln,n2)=>{next((i||n2?15:20)*Math.max(k,.74));if(!n2)page().push({square:S.ink,x:74,y});text(ln,92,y)}))})}};
+  B.edu=()=>{const edu=d.edu.filter(e=>v(e.role)||v(e.org));
   if(edu.length){heading('Education',60);edu.forEach((e,n)=>{if(!room(40))y+=(n?28:23)*Math.max(k,.74);
     if(v(e.role))wrap(v(e.role),z,'bold',R-L).forEach((ln,i)=>{if(i)next(14);text(ln,L,y,z,'bold')});
-    if(v(e.org))wrap(v(e.org),z,'normal',R-L).forEach(ln=>{next(14);text(ln,L,y)})})}
-  for(const[k,title]of[['software','Software Skills'],['languages','Languages'],['interests','Interests']]){
-    const t=k==='interests'?v(d[k]):lines(d[k]).join(' | ');if(t){heading(title,45);para(t,'normal',22*S.k)}}
+    if(v(e.org))wrap(v(e.org),z,'normal',R-L).forEach(ln=>{next(14);text(ln,L,y)})})}};
+  for(const[k,title]of[['software','Software Skills'],['languages','Languages'],['interests','Interests']])B[k]=()=>{
+    const t=k==='interests'?v(d[k]):lines(d[k]).join(' | ');if(t){heading(title,45);para(t,'normal',22*S.k)}};
+  const extra=a=>{for(const x of d.extra||[]){if((x.after||'interests')!==a)continue;
+    const items=x.items.filter(i=>v(i.title)||v(i.text)||i.date);if(!v(x.heading)||!items.length)continue;
+    heading(v(x.heading),60);
+    items.forEach((i,n)=>{room(45);next((n?24:22)*k);
+      const title=v(i.title),date=pretty(i.date);let used=false;
+      if(title)wrap(title,z,'bold',R-L).forEach((ln,j)=>{if(j)next(15);text(ln,L,y,z,'bold');used=true});
+      if(date){const t=(used?' | ':'')+date,last=used?page()[page().length-1]:null;
+        if(last&&L+last.w+width(t,z,'normal')<=R)text(t,L+last.w,y);else{if(used)next(15);text(date,L,y)}used=true}
+      lines(i.text).forEach(line=>wrap(line,z,'normal',R-L).forEach(ln=>{if(used)next(15);text(ln,L,y);used=true}))})}};
+  extra('top');for(const k of ORDER){B[k]();extra(k)}
   return pages;
 }
 function preview(){
