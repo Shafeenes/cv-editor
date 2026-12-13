@@ -2,23 +2,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>body{margin:0}[hidden]{display:none!important}</style>
-<title>CV editor</title>
-<meta name="claude:search" content="A phone-friendly CV and resume builder. Fill in personal details, experience, education and skills, preview the page, and save it as a PDF.">
+<title>CV Studio</title>
+<meta name="claude:search" content="CV Studio is a free resume builder made by Shafeen Sulaiman. Fill in a form, pick one of seven ATS-friendly designs, see a live preview and save the CV as a PDF. Works on phones and desktop.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
 <style>
-/* Layout: one column; Edit and Preview tabs; actions pinned at the bottom */
-:root{--bg:#eef1f4;--card:#fff;--fg:#17222d;--muted:#5b6977;--line:#cfd7df;--accent:#0f5c8c;--on:#fff;--warn:#a32d2d;--body:Inter,system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111820;--card:#1a232d;--fg:#e8eef4;--muted:#9babba;--line:#33414f;--accent:#7cc0ea;--on:#0c1a26;--warn:#ff9c9c;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#111820;--card:#1a232d;--fg:#e8eef4;--muted:#9babba;--line:#33414f;--accent:#7cc0ea;--on:#0c1a26;--warn:#ff9c9c;color-scheme:dark}
+/* Layout: gradient hero; phone = one column with Edit/Preview tabs; desktop = form left, live CV preview right */
+:root{--bg:#f1f4f9;--card:#fff;--fg:#14202e;--muted:#566476;--line:#dce3ec;--accent:#0f5c8c;--on:#fff;--warn:#a32d2d;--shadow:0 1px 2px rgba(15,35,60,.06),0 10px 28px -14px rgba(15,35,60,.18);--body:Inter,system-ui,sans-serif;--display:'Plus Jakarta Sans',Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141b;--card:#18222d;--fg:#e8eef4;--muted:#9babba;--line:#2c3a49;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.6);--accent:#7cc0ea;--on:#0c1a26;--warn:#ff9c9c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e141b;--card:#18222d;--fg:#e8eef4;--muted:#9babba;--line:#2c3a49;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.6);--accent:#7cc0ea;--on:#0c1a26;--warn:#ff9c9c;color-scheme:dark}
 body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--body)}
 *{box-sizing:border-box}
-.wrap{max-width:640px;margin:0 auto;padding-block:16px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
-h1{font-size:1.4rem;margin:0}h2{font-size:1rem;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding-block:20px 110px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h2{font-size:1.02rem;margin:0;font-family:var(--display);letter-spacing:-.01em}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-button{font:600 .95rem var(--body);min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button{font:600 .95rem var(--body);min-height:44px;padding:8px 14px;border-radius:10px;transition:background .15s,border-color .15s;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
 button.primary,button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
 section,.item{display:flex;flex-direction:column;gap:10px}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
 .item{border-top:1px solid var(--line);padding-top:10px}
 label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted)}
 input,textarea{font:16px var(--body);width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
@@ -38,15 +39,51 @@ input:disabled{opacity:.45}.shown{font-size:.82rem;color:var(--muted)}
 .custom{border-color:var(--accent)}select{font:16px var(--body);width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 #designs{display:flex;flex-direction:column;gap:6px}.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
 .dg button{display:flex;align-items:center;justify-content:center;gap:8px}.dg button::before{content:'';width:12px;height:12px;border-radius:50%;background:var(--dot);border:1px solid var(--line);flex:none}
+
+.hero{background:radial-gradient(900px 300px at 85% -20%,#2a8fd0 0,transparent 60%),linear-gradient(135deg,#0a2540,#0f5c8c);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:30px}
+.hero-in{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+.brand{display:flex;align-items:center;gap:14px}.brand svg{flex:none;border-radius:16px;box-shadow:0 8px 24px -8px rgba(0,0,0,.5)}
+.eyebrow{margin:0;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#b9d8ec;font-weight:600}
+h1{margin:0;font:800 2rem/1.1 var(--display);letter-spacing:-.02em}
+.tag{margin:0;max-width:52ch;color:#dbe9f5;font-size:1.02rem}
+.pills{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.pills li{font-size:.8rem;font-weight:600;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22)}
+.by{margin:0;font-size:.9rem;color:#b9d8ec}.by strong{color:#fff}
+.grid{display:flex;flex-direction:column;gap:14px}.right{display:contents}
+.left{order:1;display:flex;flex-direction:column;gap:14px;min-width:0}#designs{order:0}#preview{order:2;min-width:0}
+#edit{display:flex;flex-direction:column;gap:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{flex:1 1 180px}
+#preview{display:none}body.prev #preview{display:block}body.prev .left{display:none}
+#paper svg{border-radius:6px;box-shadow:var(--shadow);border:0}
+#designs{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.credit{text-align:center;color:var(--muted);font-size:.85rem;padding-top:8px}.credit strong{color:var(--fg)}
+.bar{backdrop-filter:blur(10px);box-shadow:0 -8px 24px -16px rgba(15,35,60,.35)}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);outline:2px solid color-mix(in srgb,var(--accent) 30%,transparent);outline-offset:0}
+@media (min-width:980px){
+  .tabs{display:none}h1{font-size:2.6rem}.tag{font-size:1.15rem}.hero{padding-top:calc(env(safe-area-inset-top,0px) + 44px);padding-bottom:44px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+  .right{display:flex;flex-direction:column;gap:14px;position:sticky;top:16px;max-height:calc(100vh - 120px);overflow:auto;min-width:0;padding:2px}
+  #preview,body.prev #preview{display:block}body.prev .left{display:flex}.left{order:0;grid-column:1;grid-row:1}.right{grid-column:2;grid-row:1}#designs,#preview{order:0}
+}
 </style>
+<header class="hero"><div class="hero-in">
+  <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="64" height="64" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0f5c8c"/><path d="M136 88h168l80 80v236a20 20 0 0 1-20 20H136a20 20 0 0 1-20-20V108a20 20 0 0 1 20-20z" fill="#fff"/><path d="M304 88l80 80h-60a20 20 0 0 1-20-20z" fill="#b9d8ec"/><text x="228" y="262" font-family="Arial,Helvetica,sans-serif" font-size="120" font-weight="700" text-anchor="middle" fill="#0f5c8c">CV</text><path d="M160 308h150M160 352h110" stroke="#9fb6c6" stroke-width="20" stroke-linecap="round" fill="none"/><g transform="translate(360 362) rotate(45)"><path d="M-30-90h60V45L0 90-30 45z" fill="#f2a93b" stroke="#0f5c8c" stroke-width="14" stroke-linejoin="round"/><path d="M-13 65L0 85 13 65z" fill="#17222d"/></g></svg><div><p class="eyebrow">Free CV maker</p><h1>CV Studio</h1></div></div>
+  <p class="tag">Build a clean, ATS-friendly CV in minutes, then save it as a PDF.</p>
+  <ul class="pills"><li>ATS-friendly</li><li>7 designs</li><li>Live preview</li><li>Private in your browser</li></ul>
+  <p class="by">Created by <strong>Shafeen Sulaiman</strong></p>
+</div></header>
 <div class="wrap">
-  <h1 style="display:flex;align-items:center;gap:10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="40" height="40" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0f5c8c"/><path d="M136 88h168l80 80v236a20 20 0 0 1-20 20H136a20 20 0 0 1-20-20V108a20 20 0 0 1 20-20z" fill="#fff"/><path d="M304 88l80 80h-60a20 20 0 0 1-20-20z" fill="#b9d8ec"/><text x="228" y="262" font-family="Arial,Helvetica,sans-serif" font-size="120" font-weight="700" text-anchor="middle" fill="#0f5c8c">CV</text><path d="M160 308h150M160 352h110" stroke="#9fb6c6" stroke-width="20" stroke-linecap="round" fill="none"/><g transform="translate(360 362) rotate(45)"><path d="M-30-90h60V45L0 90-30 45z" fill="#f2a93b" stroke="#0f5c8c" stroke-width="14" stroke-linejoin="round"/><path d="M-13 65L0 85 13 65z" fill="#17222d"/></g></svg>CV editor</h1>
   <div class="tabs"><button id="tEdit" aria-pressed="true">Edit</button><button id="tPrev" aria-pressed="false">Preview</button></div>
-  <div id="designs" role="group" aria-label="CV design"><strong>CV design</strong><div class="dg"></div></div>
-  <div id="edit" style="display:flex;flex-direction:column;gap:14px"></div>
-  <div id="preview" hidden><div id="paper"></div></div>
-  <button id="restore">Show sample CV</button>
-  <button id="clear" class="remove">Clear everything</button>
+  <div class="grid">
+    <aside class="right">
+      <div id="designs" role="group" aria-label="CV design"><strong>CV design</strong><div class="dg"></div></div>
+      <div id="preview"><div id="paper"></div></div>
+    </aside>
+    <div class="left">
+      <div id="edit"></div>
+      <div class="actions"><button id="restore">Show sample CV</button><button id="clear" class="remove">Clear everything</button></div>
+    </div>
+  </div>
+  <footer class="credit">Created by <strong>Shafeen Sulaiman</strong>. Your details stay in this browser.</footer>
 </div>
 <div class="bar"><div id="status" role="status">Your text is saved in this browser only.</div><button class="primary" id="pdf">Save as PDF</button></div>
 <script>/** @license
@@ -466,7 +503,8 @@ if(!d.rows){const a=(d.skills||'').split('\n').map(x=>x.trim()).filter(Boolean),
 const $=id=>document.getElementById(id);
 const el=(t,p,text)=>{const n=document.createElement(t);if(text!=null)n.textContent=text;if(p)p.appendChild(n);return n};
 const say=m=>$('status').textContent=m;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){say('This browser is not saving your changes. Save the PDF before closing.')}}
+let pt=0;
+function save(){if(wide()){clearTimeout(pt);pt=setTimeout(preview,200)}try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){say('This browser is not saving your changes. Save the PDF before closing.')}}
 function field(p,obj,[k,label,rows],id){const l=el('label',p,label),i=el(rows?'textarea':'input',l);i.id=id;if(rows)i.rows=rows;i.value=obj[k]||'';i.oninput=()=>{obj[k]=i.value;save()}}
 const LISTS={exp:['Experience','job',[['role','Job title'],['org','Company and place'],['dates'],['about','Short description (italic line)',3],['points','Bullet points (one per line)',7]]],
  edu:['Education','education',[['role','Course'],['org','School and place']]]};
@@ -637,11 +675,12 @@ function makePdf(){
   }});
   return doc.output('blob');
 }
-function tab(prev){$('edit').style.display=prev?'none':'flex';$('preview').hidden=!prev;$('tEdit').setAttribute('aria-pressed',!prev);$('tPrev').setAttribute('aria-pressed',prev);if(prev)preview()}
+const wide=()=>matchMedia('(min-width:980px)').matches;
+function tab(prev){document.body.classList.toggle('prev',!!prev);$('tEdit').setAttribute('aria-pressed',!prev);$('tPrev').setAttribute('aria-pressed',prev);if(prev||wide())preview()}
 $('tEdit').onclick=()=>tab(false);$('tPrev').onclick=()=>tab(true);
 for(const[key,x]of Object.entries(DESIGNS)){const b=el('button',$('designs').querySelector('.dg'),x.label);b.dataset.k=key;b.setAttribute('aria-pressed',key===design);
   b.style.setProperty('--dot',x.band||x.head);
-  b.onclick=()=>{design=key;try{localStorage.setItem('cv-design',key)}catch(e){}for(const n of $('designs').querySelectorAll('button'))n.setAttribute('aria-pressed',n.dataset.k===key);tab(true);window.scrollTo(0,0)}}
+  b.onclick=()=>{design=key;try{localStorage.setItem('cv-design',key)}catch(e){}for(const n of $('designs').querySelectorAll('button'))n.setAttribute('aria-pressed',n.dataset.k===key);tab(true);if(!wide())window.scrollTo(0,0)}}
 function twice(id,ask,make){const b=$(id),label=b.textContent;let t=0;b.onclick=()=>{if(!t){b.textContent=ask;t=setTimeout(()=>{t=0;b.textContent=label},4000);return}clearTimeout(t);t=0;b.textContent=label;d=make();save();build();tab(false)}}
 twice('clear','Tap again to erase all text',blank);
 twice('restore','Tap again to replace your changes',()=>copy(ORIGINAL));
@@ -652,4 +691,6 @@ $('pdf').onclick=()=>{
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},10000);say('PDF created. Check your Downloads folder.');
 };
 build();
+if(wide())preview();
+matchMedia('(min-width:980px)').addEventListener('change',()=>preview());
 </script>
