@@ -36,10 +36,13 @@ label.check{flex-direction:row;align-items:center;gap:10px;min-height:44px;font-
 input:disabled{opacity:.45}.shown{font-size:.82rem;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .custom{border-color:var(--accent)}select{font:16px var(--body);width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+#designs{display:flex;flex-direction:column;gap:6px}.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.dg button{display:flex;align-items:center;justify-content:center;gap:8px}.dg button::before{content:'';width:12px;height:12px;border-radius:50%;background:var(--dot);border:1px solid var(--line);flex:none}
 </style>
 <div class="wrap">
   <h1 style="display:flex;align-items:center;gap:10px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="40" height="40" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0f5c8c"/><path d="M136 88h168l80 80v236a20 20 0 0 1-20 20H136a20 20 0 0 1-20-20V108a20 20 0 0 1 20-20z" fill="#fff"/><path d="M304 88l80 80h-60a20 20 0 0 1-20-20z" fill="#b9d8ec"/><text x="228" y="262" font-family="Arial,Helvetica,sans-serif" font-size="120" font-weight="700" text-anchor="middle" fill="#0f5c8c">CV</text><path d="M160 308h150M160 352h110" stroke="#9fb6c6" stroke-width="20" stroke-linecap="round" fill="none"/><g transform="translate(360 362) rotate(45)"><path d="M-30-90h60V45L0 90-30 45z" fill="#f2a93b" stroke="#0f5c8c" stroke-width="14" stroke-linejoin="round"/><path d="M-13 65L0 85 13 65z" fill="#17222d"/></g></svg>CV editor</h1>
   <div class="tabs"><button id="tEdit" aria-pressed="true">Edit</button><button id="tPrev" aria-pressed="false">Preview</button></div>
+  <div id="designs" role="group" aria-label="CV design"><strong>CV design</strong><div class="dg"></div></div>
   <div id="edit" style="display:flex;flex-direction:column;gap:14px"></div>
   <div id="preview" hidden><div id="paper"></div></div>
   <button id="restore">Show sample CV</button>
@@ -502,8 +505,14 @@ function build(){
     languages:()=>one('Languages','languages','One per line',3),
     interests:()=>one('Interests','interests','Interests',5)};
   const custom=a=>d.extra.forEach((x,n)=>{if((x.after||'interests')===a)renderExtra(x,n,sec)});
-  custom('top');ORDER.forEach(k=>{R[k]();custom(k)});
+  d.hidden=d.hidden||{};
+  custom('top');ORDER.forEach(k=>{if(!d.hidden[k]){R[k]();if(HIDEABLE.includes(k))removeBtn(k);}custom(k)});
   addBox(sec);
+}
+const HIDEABLE=['summary','skills','software','languages','interests'];
+function removeBtn(k){
+  const s=$('edit').lastChild,b=el('button',s,'Remove this section');b.className='remove';
+  b.onclick=()=>{d.hidden[k]=true;save();build()};
 }
 const ORDER=['summary','skills','exp','edu','software','languages','interests'];
 const NAMES={top:'Personal details (top of CV)',summary:'Professional Summary',skills:'Key Skills',exp:'Experience',edu:'Education',software:'Software Skills',languages:'Languages',interests:'Interests'};
@@ -523,11 +532,12 @@ function renderExtra(x,n,sec){
     const r=el('button',box,'Remove this entry');r.className='remove';r.onclick=()=>{x.items.splice(i,1);save();build()}});
   el('button',s,'Add entry').onclick=()=>{x.items.push({});save();build()};
   const gone=el('button',s,'Remove this section');gone.className='remove';
-  let armed=0;gone.onclick=()=>{if(!armed){gone.textContent='Tap again to remove it';armed=setTimeout(()=>{armed=0;gone.textContent='Remove this section'},4000);return}clearTimeout(armed);d.extra.splice(n,1);save();build()};
+  gone.onclick=()=>{d.extra.splice(n,1);save();build()};
 }
 function addBox(sec){
   const add=sec('Add your own section'),row=el('div',add);row.className='chips';
-  el('p',add,'It is added after Key Skills. You can move it afterwards.').className='shown';
+  el('p',add,'A new section is added after Key Skills. Use "Place this section after" inside it to move it.').className='shown';
+  HIDEABLE.filter(k=>d.hidden[k]).forEach(k=>el('button',row,'+ '+NAMES[k]+' (bring back)').onclick=()=>{delete d.hidden[k];save();build()});
   [...PRESETS,'Other heading'].forEach(name=>{if(d.extra.some(x=>x.heading===name))return;
     el('button',row,'+ '+name).onclick=()=>{d.extra.push({heading:name==='Other heading'?'':name,after:'skills',items:[{}]});save();build();const n=d.extra.length-1;$('x'+n+(name==='Other heading'?'heading':'0title')).focus()}});
 }
@@ -538,9 +548,12 @@ const DESIGNS={
  classic:{label:'Classic',font:'times',centre:true,ink:'#000000',head:'#000000',sp:0,size:11,k:.82,top:34,gap:28,rule:true,upper:true},
  modern:{label:'Modern',font:'helvetica',centre:false,ink:'#1c242c',head:'#0f5c8c',sp:0,size:10.5,k:.85,top:34,gap:30,rule:true,upper:true},
  banner:{label:'Banner',font:'helvetica',centre:false,ink:'#1c242c',head:'#14604f',sp:0,size:10.5,k:.85,top:48,gap:30,band:'#14604f'},
+ minimal:{label:'Minimal',font:'helvetica',centre:false,ink:'#222222',head:'#555555',sp:0,size:10.5,k:.9,top:34,gap:30},
+ executive:{label:'Executive',font:'times',centre:true,ink:'#111111',head:'#1f3a5f',sp:0,size:11,k:.85,top:34,gap:28,rule:true,upper:true},
  compact:{label:'Compact',font:'helvetica',centre:false,ink:'#111111',head:'#7a2e2e',sp:0,size:9.2,k:.68,top:23,gap:21,rule:true}
 };
 let design='original';
+try{const x=localStorage.getItem('cv-design');if(DESIGNS[x])design=x}catch(e){}
 function layout(){
   const S=DESIGNS[design],z=S.size,k=S.k;
   const m=new jspdf.jsPDF({unit:'pt',format:'letter'}),pages=[[]];let y=0;
@@ -594,7 +607,7 @@ function layout(){
       if(date){const t=(used?' | ':'')+date,last=used?page()[page().length-1]:null;
         if(last&&L+last.w+width(t,z,'normal')<=R)text(t,L+last.w,y);else{if(used)next(15);text(date,L,y)}used=true}
       lines(i.text).forEach(line=>wrap(line,z,'normal',R-L).forEach(ln=>{if(used)next(15);text(ln,L,y);used=true}))})}};
-  extra('top');for(const k of ORDER){B[k]();extra(k)}
+  extra('top');for(const k of ORDER){if(!(d.hidden||{})[k])B[k]();extra(k)}
   return pages;
 }
 function preview(){
@@ -626,6 +639,9 @@ function makePdf(){
 }
 function tab(prev){$('edit').style.display=prev?'none':'flex';$('preview').hidden=!prev;$('tEdit').setAttribute('aria-pressed',!prev);$('tPrev').setAttribute('aria-pressed',prev);if(prev)preview()}
 $('tEdit').onclick=()=>tab(false);$('tPrev').onclick=()=>tab(true);
+for(const[key,x]of Object.entries(DESIGNS)){const b=el('button',$('designs').querySelector('.dg'),x.label);b.dataset.k=key;b.setAttribute('aria-pressed',key===design);
+  b.style.setProperty('--dot',x.band||x.head);
+  b.onclick=()=>{design=key;try{localStorage.setItem('cv-design',key)}catch(e){}for(const n of $('designs').querySelectorAll('button'))n.setAttribute('aria-pressed',n.dataset.k===key);tab(true);window.scrollTo(0,0)}}
 function twice(id,ask,make){const b=$(id),label=b.textContent;let t=0;b.onclick=()=>{if(!t){b.textContent=ask;t=setTimeout(()=>{t=0;b.textContent=label},4000);return}clearTimeout(t);t=0;b.textContent=label;d=make();save();build();tab(false)}}
 twice('clear','Tap again to erase all text',blank);
 twice('restore','Tap again to replace your changes',()=>copy(ORIGINAL));
