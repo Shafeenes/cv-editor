@@ -90,6 +90,22 @@ select{font:16px var(--body);width:100%;min-height:44px;padding:8px;border:1px s
 .menu button{background:#fff;color:#1f4e79;border:1px solid #9db4cc;padding:4px 12px}
 @media (max-width:520px){.sk{grid-template-columns:repeat(2,minmax(0,1fr))}.actions button{font-size:.85rem;padding:8px 6px}.period{grid-template-columns:1fr}}
 .back{align-self:flex-start;color:#fff;text-decoration:none;font-weight:600;font-size:.95rem;border:1px solid rgba(255,255,255,.55);border-radius:6px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center}.back:hover{background:rgba(255,255,255,.12)}
+
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.fld2{display:flex;flex-direction:column;gap:4px;font-size:.75rem;font-weight:600;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;min-width:0}
+.fld2 select{min-height:44px;font-weight:500;font-size:1rem;color:var(--fg);text-transform:none;letter-spacing:0;border-radius:8px}
+.tbtns{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tbtns button{min-height:40px;font-size:.85rem;background:transparent;padding:6px 4px;border-radius:8px}
+.seg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.seg button{border:0;background:transparent;min-height:40px;border-radius:7px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on)}
+.foot{margin:6px 0 0;text-align:center;font-size:.82rem;color:var(--muted)}.foot strong{color:var(--fg)}
+.addsel{appearance:none;-webkit-appearance:none;display:block;margin:0 auto;width:auto;min-width:170px;max-width:100%;min-height:34px;padding:4px 14px;text-align:center;text-align-last:center;font:600 13px Arial,Helvetica,sans-serif;color:#5b6675;background:#fff;border:1px dashed #b4c2d3;border-radius:6px;cursor:pointer}
+.addsel:hover{border-color:#1f4e79;color:#1f4e79}
+@media (min-width:820px){
+ .toolbar{grid-template-columns:1fr 1fr 290px;align-items:end;padding:14px 16px}
+ .seg{grid-column:3;grid-row:1}.tbtns{grid-column:1/-1;grid-row:2;display:flex;gap:8px}.tbtns button{padding:6px 18px}
+}
 .backdrop{position:fixed;inset:0;z-index:50;background:rgba(8,20,34,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .dialog{background:var(--card);color:var(--fg);border-radius:18px;box-shadow:0 24px 60px -12px rgba(0,0,0,.5);width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column;gap:10px;padding:20px;animation:pop .18s ease-out}
 .dialog h2{font-size:1.25rem}.dlgbody{overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0;padding-right:2px}
@@ -133,23 +149,19 @@ main#home{padding-block:24px 40px}main#home .in{max-width:860px;margin:0 auto;pa
 .paper{font-size:16px}
 .dlgbody dl{flex:none;overflow:visible}
 .dialog{max-height:min(100%,640px)}
-.dg{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
-.dg button{min-height:40px;padding:6px 8px;font-size:.9rem}
-.mkl{flex-direction:row;align-items:center;gap:10px;max-width:none}.mkl select{flex:1;max-width:220px;min-height:40px}
-.actions button{min-height:40px}
 .ed .hero{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:12px}
 .ed .tag,.ed .by{display:none}
+.ed .hero-in{flex-direction:row;align-items:center;flex-wrap:wrap}
 .ed .brand svg{width:40px;height:40px}.ed h1{font-size:1.5rem}
 .rm{min-height:36px}.chev{min-height:36px}
 @media (max-width:520px){
- #designs{padding:10px}
  .wrap{gap:10px;padding-block:12px 112px}
  .bar{padding-top:8px;gap:2px}
  .ed .hero-in{flex-direction:row;align-items:center;flex-wrap:wrap}
  .dlgactions{grid-template-columns:1fr 1.3fr}
  .panel{padding:16px}
 }
-@media (max-width:360px){.actions button{font-size:.8rem;padding:6px 4px}.tabs button{font-size:.88rem}.sh{font-size:1.05em}}
+@media (max-width:360px){.tbtns button{font-size:.8rem}.sh{font-size:1.05em}}
 @media (hover:none){.paper .f:hover{background:transparent}}
 #homeMsg{margin:14px 0 0;color:var(--muted);font-size:.9rem}#homeMsg:empty{display:none}
 button.back{background:transparent;color:#fff;font:600 .95rem var(--body)}
@@ -172,12 +184,15 @@ button.back{background:transparent;color:#fff;font:600 .95rem var(--body)}
 </div></main>
 <div id="editor" hidden>
 <div class="wrap">
-  <div id="designs" role="group" aria-label="Resume design"><strong>Resume design</strong><div class="dg"></div><label class="mkl">Bullet style<select id="mk"></select></label></div>
-  <div class="actions"><button id="restore">Load sample</button><button id="clear" class="remove">Clear all</button><button id="fold">Collapse all</button></div>
-  <div class="tabs"><button id="tEdit" aria-pressed="true">Edit resume</button><button id="tPrev" aria-pressed="false">PDF preview</button></div>
-  <p class="hint" id="hint">Tap any text on the resume to edit it.</p>
+  <div class="toolbar" id="tools" role="group" aria-label="Resume settings">
+    <label class="fld2">Design<select id="design"></select></label>
+    <label class="fld2">Bullets<select id="mk"></select></label>
+    <div class="tbtns"><button id="restore">Load sample</button><button id="clear" class="remove">Clear all</button><button id="fold">Collapse all</button></div>
+    <div class="seg tabs"><button id="tEdit" aria-pressed="true">Edit</button><button id="tPrev" aria-pressed="false">PDF preview</button></div>
+  </div>
   <div id="live" class="paper"></div>
   <div id="pdfview" hidden></div>
+  <p class="foot">Created by <strong>Shafeen Sulaiman</strong></p>
 </div>
 <div class="bar"><div id="status" role="status">Saved on this device.</div><button class="primary" id="pdf">Save as PDF</button></div>
 </div>
@@ -827,15 +842,17 @@ function extraSec(p,x){
     small(c,'Remove this entry','pb del',()=>{x.items.splice(n,1);if(!x.items.length)x.items.push({});save();build()})});
   small(b,'+ Add entry','pb',()=>{x.items.push({});save();build()})}
 function ins(p,after,idx){
-  const key=after+':'+idx,w=el('div',p);w.className='ins';
-  if(openIns!==key){small(w,'+ Add section','addsec',()=>{openIns=key;build()});return}
-  const m=el('div',w);m.className='menu';
-  const add=(name,fn)=>small(m,name,'',fn);
-  const mk=name=>()=>{const x={heading:name,after,items:[{}]};d.extra.splice(idx,0,x);newX=x;focusId=name?'xt':'xh';openIns=null;save();build()};
-  for(const n of PRESETS)add('+ '+n,mk(n));
-  add('+ Other heading',mk(''));
-  for(const k of ORDER)if(d.hidden[k])add('+ '+NAMES[k],()=>{delete d.hidden[k];openIns=null;save();build()});
-  add('Close',()=>{openIns=null;build()})}
+  const w=el('div',p);w.className='ins';
+  const sel=el('select',w);sel.className='addsel';sel.setAttribute('aria-label','Add a section here');
+  const o0=el('option',sel,'+ Add section');o0.value='';
+  const grp=el('optgroup',sel);grp.label='Add your own';
+  for(const n of PRESETS){const o=el('option',grp,n);o.value='p:'+n}
+  el('option',grp,'Other heading').value='p:';
+  const hid=ORDER.filter(k=>d.hidden[k]);
+  if(hid.length){const g2=el('optgroup',sel);g2.label='Bring back';hid.forEach(k=>{const o=el('option',g2,NAMES[k]);o.value='h:'+k})}
+  sel.onchange=()=>{const v=sel.value;if(!v)return;
+    if(v.startsWith('h:')){delete d.hidden[v.slice(2)];save();build();return}
+    const name=v.slice(2),x={heading:name,after,items:[{}]};d.extra.splice(idx,0,x);newX=x;focusId=name?'xt':'xh';save();build()}}
 function build(){
   const S=DESIGNS[design],p=$('live');
   p.className='paper'+(S.font==='times'?' times':'')+(S.centre?' c':'')+(S.rule?' rule':'')+(S.upper?' up':'');
@@ -849,13 +866,13 @@ function build(){
   requestAnimationFrame(()=>{fit();if(focusId){const t=document.querySelector('[data-id="'+focusId+'"]');if(t)t.focus();focusId=null}});
   upFold();
 }
-function tab(prev){tabPrev=prev;$('live').hidden=prev;$('pdfview').hidden=!prev;$('hint').hidden=prev;$('tEdit').setAttribute('aria-pressed',!prev);$('tPrev').setAttribute('aria-pressed',prev);if(prev)preview();else fit();window.scrollTo(0,0)}
+function tab(prev){tabPrev=prev;$('live').hidden=prev;$('pdfview').hidden=!prev;$('tEdit').setAttribute('aria-pressed',!prev);$('tPrev').setAttribute('aria-pressed',prev);if(prev)preview();else fit();window.scrollTo(0,0)}
 $('tEdit').onclick=()=>tab(false);$('tPrev').onclick=()=>tab(true);
-for(const[key,x]of Object.entries(DESIGNS)){const b=el('button',$('designs').querySelector('.dg'),x.label);b.dataset.k=key;b.setAttribute('aria-pressed',key===design);b.style.setProperty('--dot',x.head);
-  b.onclick=()=>{design=key;try{localStorage.setItem('cv-design',key)}catch(e){}for(const n of $('designs').querySelectorAll('.dg button'))n.setAttribute('aria-pressed',n.dataset.k===key);build()}}
+const dsel=$('design');for(const[key,x]of Object.entries(DESIGNS)){const o=el('option',dsel,x.label);o.value=key}
+dsel.value=design;dsel.onchange=()=>{design=dsel.value;try{localStorage.setItem('cv-design',design)}catch(e){}build();if(tabPrev)preview()};
 MARKS.forEach(([v,t])=>{const o=el('option',$('mk'),t);o.value=v});
 $('mk').value=okMark(d.markPoints,'square');
-$('mk').onchange=()=>{d.markSkills=d.markPoints=$('mk').value;save();build()};
+$('mk').onchange=()=>{d.markSkills=d.markPoints=$('mk').value;save();build();if(tabPrev)preview()};
 $('fold').onclick=()=>{const all=[...document.querySelectorAll('#live .sec')],shut=!all.every(s=>s.classList.contains('closed'));
   all.forEach(s=>{s.classList.toggle('closed',shut);shut?closed.add(s._k):closed.delete(s._k);s.querySelector('.chev').setAttribute('aria-expanded',!shut)});if(!shut)fit();upFold()};
 function twice(id,ask,make){const b=$(id),label=b.textContent;let t=0;b.onclick=()=>{if(!t){b.textContent=ask;t=setTimeout(()=>{t=0;b.textContent=label},4000);return}clearTimeout(t);t=0;b.textContent=label;
