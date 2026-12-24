@@ -1,0 +1,581 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Workshop manager</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Workshop management app for vehicle garages. Staff sign in to a company with branches, keep customers and their vehicles, write job cards, and create invoices with payments and PDF download. Navy and blue business look, works on phones. Also called garage management, auto repair shop software or job card and invoice system.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--fg:#15233a;--muted:#5a6a7e;--line:#dbe2ea;--brand:#1f4e79;--brand-d:#15304d;--on-brand:#fff;--tint:#e6eef7;--ok:#16794a;--ok-bg:#e1f3e9;--warn:#9a5b00;--warn-bg:#fdf0d8;--bad:#b3261e;--bad-bg:#fbe4e2;--info-bg:#e3ecf8;--shadow:0 1px 2px rgba(20,35,58,.08),0 4px 14px rgba(20,35,58,.06);--font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1824;--card:#172334;--fg:#e8eef7;--muted:#9fb0c5;--line:#2a3a50;--brand:#5b9bd5;--brand-d:#0c1522;--on-brand:#08121f;--tint:#1d2f46;--ok:#58c58d;--ok-bg:#15352a;--warn:#f0b35a;--warn-bg:#3a2c12;--bad:#ff8c84;--bad-bg:#40191a;--info-bg:#1b2d46;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1824;--card:#172334;--fg:#e8eef7;--muted:#9fb0c5;--line:#2a3a50;--brand:#5b9bd5;--brand-d:#0c1522;--on-brand:#08121f;--tint:#1d2f46;--ok:#58c58d;--ok-bg:#15352a;--warn:#f0b35a;--warn-bg:#3a2c12;--bad:#ff8c84;--bad-bg:#40191a;--info-bg:#1b2d46;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--font);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.2}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:.82rem}
+.right{text-align:right}
+.num{font-variant-numeric:tabular-nums}
+/* controls */
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:42px;padding:0 14px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:.88rem}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field>label{font-size:.78rem;font-weight:600;color:var(--muted)}
+.inp{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--card);font-size:16px}
+textarea.inp{min-height:76px;resize:vertical}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid .full{grid-column:1/-1}
+@media (max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.76rem;font-weight:700;background:var(--info-bg);color:var(--brand);white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.warn{background:var(--warn-bg);color:var(--warn)}.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+/* auth */
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.auth .card{width:100%;max-width:430px;padding:22px}
+.brandrow{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-weight:800}
+.tabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0 16px}
+.tabs button{flex:1;border:0;background:var(--card);min-height:40px;font-weight:600;cursor:pointer;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--brand);color:var(--on-brand)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.err{color:var(--bad);font-size:.88rem;min-height:1.2em}
+.demo{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:.84rem;margin-top:14px}
+/* shell */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--brand-d);color:#fff;display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.top .logo{background:#fff;color:var(--brand-d)}
+.top .co{font-weight:700;line-height:1.1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top select{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;min-height:36px;max-width:42vw;padding:0 8px}
+.top select option{color:#15233a}
+.top .who{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:50%;width:36px;height:36px;font-weight:700;cursor:pointer}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--brand-d);z-index:30}
+.shell{display:flex;min-height:100vh}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
+.nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:.68rem;font-weight:600;color:var(--muted);cursor:pointer;border-radius:8px;min-width:0}
+.nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current=page]{color:var(--brand)}
+.main{flex:1;min-width:0;padding:16px max(16px,env(safe-area-inset-right,0px)) 96px max(16px,env(safe-area-inset-left,0px));max-width:1100px;margin:0 auto;width:100%}
+@media (min-width:900px){
+ .shell{display:block}
+ .nav{top:56px;bottom:0;right:auto;width:190px;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:12px 10px;gap:2px;z-index:10}
+ .nav button{flex:none;flex-direction:row;gap:10px;font-size:.92rem;padding:10px 12px}
+ .main{margin-left:190px;max-width:none;padding-bottom:32px;width:auto}
+ .main>*{max-width:1000px;margin-left:auto;margin-right:auto}
+}
+.pagehead{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.pagehead h1{font-size:1.35rem;flex:1;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{padding:14px}
+.stat b{display:block;font-size:1.5rem;margin-top:2px}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;text-align:left;width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px}
+.row:hover{border-color:var(--brand)}
+.row .t{flex:1;min-width:0}
+.row .t b,.row .t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .end{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.search{margin-bottom:12px}
+.seg{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.seg button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-size:.84rem;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.sec{margin-top:22px}
+.sec h2{font-size:1rem;margin-bottom:8px}
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){.veil{align-items:center}}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:94vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;overflow:hidden}
+@media (min-width:700px){.sheet{border-radius:18px}}
+.sheet header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.sheet header h2{flex:1;font-size:1.05rem}
+.sheet .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.sheet footer{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.sheet footer .sp{flex:1}
+.x{border:0;background:none;font-size:1.4rem;line-height:1;cursor:pointer;width:38px;height:38px;border-radius:8px;color:var(--muted)}
+.lines{display:flex;flex-direction:column;gap:8px}
+.ln{display:grid;grid-template-columns:92px minmax(0,1fr) 62px 86px 34px;gap:6px;align-items:center}
+.ln .amt{display:none}
+@media (max-width:520px){.ln{grid-template-columns:minmax(0,1fr) 64px 84px 34px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.ln .type{grid-column:1/-1}.ln .desc{grid-column:1/-1}}
+.totals{display:flex;flex-direction:column;gap:4px;margin-left:auto;min-width:220px}
+.totals div{display:flex;justify-content:space-between;gap:16px}
+.totals .gt{font-weight:800;font-size:1.1rem;border-top:1px solid var(--line);padding-top:6px}
+.pay{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--brand-d);color:#fff;padding:10px 16px;border-radius:10px;z-index:90;max-width:90vw}
+@media (min-width:900px){.toast{bottom:24px}}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;font-size:.92rem}
+.kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head><body><div id="root"></div>
+<div id="sheets"></div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+'use strict';
+/* ============ SETUP: paste your Firebase web config between the braces to switch from demo mode to real accounts ============ */
+const FIREBASE_CONFIG={
+  apiKey: "AIzaSyCKcWX6HROKOuR1UMthmGoCf2ahIYt_Yf0",
+  authDomain: "testjobcard.firebaseapp.com",
+  projectId: "testjobcard",
+  storageBucket: "testjobcard.firebasestorage.app",
+  messagingSenderId: "94488132203",
+  appId: "1:94488132203:web:cefc2cc9f997f7629a0f2e"
+};
+/* e.g. const FIREBASE_CONFIG={apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}; */
+
+const $=s=>document.querySelector(s);
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const h=(t,a,...k)=>{const e=document.createElement(t);if(a)for(const[n,v]of Object.entries(a)){if(v==null||v===false)continue;if(n==='class')e.className=v;else if(n==='style')e.style.cssText=v;else if(n.startsWith('on'))e[n]=v;else if(n==='value'||n==='checked'||n==='disabled'||n==='selected'||n==='hidden')e[n]=v;else e.setAttribute(n,v===true?'':v)}k.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(String(c)))});return e};
+const money=v=>{try{return new Intl.NumberFormat('en',{style:'currency',currency:(S.company&&S.company.currency)||'QAR'}).format(v||0)}catch(e){return (v||0).toFixed(2)}};
+const fmtDate=d=>{if(!d)return '';const [y,m,dd]=d.split('-');return dd+'/'+m+'/'+y};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),2600)}
+const safe=(f)=>async(...a)=>{try{return await f(...a)}catch(e){console.error(e);toast(e&&e.message?e.message:'Something went wrong')}};
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)})}
+
+/* ============ Data layer: demo (this browser only) or Firebase ============ */
+function localStore(){
+  const K='wm-demo-v1';let D;
+  try{D=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+  D=D||{users:{},profiles:{},companies:{},data:{},invites:{},counters:{},session:null};
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+  const watchers=new Set();const note=()=>watchers.forEach(f=>f());
+  const col=(cid,c)=>((D.data[cid]=D.data[cid]||{})[c]=D.data[cid][c]||{});
+  let authCb=null;
+  const mkUser=u=>u?{uid:u.uid,email:u.email}:null;
+  const watch=(fn)=>{const f=()=>fn();watchers.add(f);f();return()=>watchers.delete(f)};
+  return{
+    demo:true,
+    auth:{
+      onChange(cb){authCb=cb;setTimeout(()=>cb(mkUser(D.users[D.session])),0)},
+      async signUp(email,pw){email=email.trim().toLowerCase();if(D.users[email])throw new Error('This email already has an account. Sign in instead.');if(pw.length<6)throw new Error('Password must be at least 6 characters.');const u={uid:'u'+newId(),email,pw};D.users[email]=u;D.session=email;save();setTimeout(()=>authCb&&authCb(mkUser(u)),0);return mkUser(u)},
+      async signIn(email,pw){email=email.trim().toLowerCase();const u=D.users[email];if(!u||u.pw!==pw)throw new Error('Wrong email or password.');D.session=email;save();setTimeout(()=>authCb&&authCb(mkUser(u)),0);return mkUser(u)},
+      async signOut(){D.session=null;save();authCb&&authCb(null)},
+      async reset(){throw new Error('Password reset works after you connect Firebase.')}
+    },
+    async getProfile(uid){return D.profiles[uid]||null},
+    async setProfile(uid,o){D.profiles[uid]=o;save();note()},
+    async delProfile(uid){delete D.profiles[uid];save();note()},
+    async createCompany(uid,email,name,company,branch){const cid='c'+newId();D.companies[cid]=Object.assign({id:cid,ownerUid:uid},company);col(cid,'branches')[branch.id]=branch;D.profiles[uid]={uid,email,name,companyId:cid,role:'owner',branchId:''};save();note();return cid},
+    watchCompany(cid,cb){return watch(()=>cb(D.companies[cid]))},
+    putCompany(cid,o){D.companies[cid]=Object.assign(D.companies[cid]||{},o);save();note();return Promise.resolve()},
+    watchCol(cid,c,branchId,cb){return watch(()=>cb(Object.values(col(cid,c)).filter(r=>!branchId||r.branchId===branchId)))},
+    watchMembers(cid,cb){return watch(()=>cb(Object.values(D.profiles).filter(p=>p.companyId===cid)))},
+    watchInvites(cid,cb){return watch(()=>cb(Object.values(D.invites).filter(p=>p.companyId===cid)))},
+    async put(cid,c,o){col(cid,c)[o.id]=JSON.parse(JSON.stringify(o));save();note()},
+    async del(cid,c,id){delete col(cid,c)[id];save();note()},
+    async getInvite(email){return D.invites[email.toLowerCase()]||null},
+    async putInvite(o){D.invites[o.email]=o;save();note()},
+    async delInvite(email){delete D.invites[email];save();note()},
+    async next(cid,branchId,type){const k=cid+'/'+branchId+'/'+type;D.counters[k]=(D.counters[k]||0)+1;save();return D.counters[k]}
+  };
+}
+function firebaseStore(){
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const A=firebase.auth(),F=firebase.firestore();
+  const co=cid=>F.collection('companies').doc(cid);
+  const mkUser=u=>u?{uid:u.uid,email:(u.email||'').toLowerCase()}:null;
+  const snap=d=>d.docs.map(x=>x.data());
+  return{
+    demo:false,
+    auth:{
+      onChange(cb){A.onAuthStateChanged(u=>cb(mkUser(u)))},
+      async signUp(e,p){return mkUser((await A.createUserWithEmailAndPassword(e.trim(),p)).user)},
+      async signIn(e,p){return mkUser((await A.signInWithEmailAndPassword(e.trim(),p)).user)},
+      signOut(){return A.signOut()},
+      async reset(e){await A.sendPasswordResetEmail(e.trim())}
+    },
+    async getProfile(uid){const d=await F.collection('users').doc(uid).get();return d.exists?d.data():null},
+    setProfile(uid,o){return F.collection('users').doc(uid).set(o)},
+    delProfile(uid){return F.collection('users').doc(uid).delete()},
+    async createCompany(uid,email,name,company,branch){
+      const cid=F.collection('companies').doc().id;
+      await co(cid).set(Object.assign({id:cid,ownerUid:uid},company));
+      await co(cid).collection('branches').doc(branch.id).set(branch);
+      await F.collection('users').doc(uid).set({uid,email,name,companyId:cid,role:'owner',branchId:''});
+      return cid;
+    },
+    watchCompany(cid,cb){return co(cid).onSnapshot(d=>cb(d.data()),e=>console.error(e))},
+    putCompany(cid,o){return co(cid).set(o,{merge:true})},
+    watchCol(cid,c,branchId,cb){let q=co(cid).collection(c);if(branchId&&c!=='branches'&&c!=='customers'&&c!=='vehicles')q=q.where('branchId','==',branchId);return q.onSnapshot(d=>cb(snap(d)),e=>console.error(e))},
+    watchMembers(cid,cb){return F.collection('users').where('companyId','==',cid).onSnapshot(d=>cb(snap(d)),e=>console.error(e))},
+    watchInvites(cid,cb){return F.collection('invites').where('companyId','==',cid).onSnapshot(d=>cb(snap(d)),e=>console.error(e))},
+    put(cid,c,o){return co(cid).collection(c).doc(o.id).set(JSON.parse(JSON.stringify(o)))},
+    del(cid,c,id){return co(cid).collection(c).doc(id).delete()},
+    async getInvite(email){const d=await F.collection('invites').doc(email.toLowerCase()).get();return d.exists?d.data():null},
+    putInvite(o){return F.collection('invites').doc(o.email).set(o)},
+    delInvite(email){return F.collection('invites').doc(email).delete()},
+    next(cid,branchId,type){const ref=co(cid).collection('counters').doc(branchId+'_'+type);return F.runTransaction(async t=>{const d=await t.get(ref);const n=(d.exists?d.data().n:0)+1;t.set(ref,{n});return n})}
+  };
+}
+let DB=null;
+
+/* ============ State ============ */
+const S={user:null,profile:null,company:null,branches:[],customers:[],vehicles:[],jobs:[],invoices:[],members:[],invites:[],route:'home',branchId:'',q:'',filter:'all',unsubs:[],busy:false};
+const isOwner=()=>S.profile&&S.profile.role==='owner';
+const canDelete=()=>S.profile&&S.profile.role!=='staff';
+const byId=(a,id)=>a.find(x=>x.id===id);
+const custOf=id=>byId(S.customers,id),vehOf=id=>byId(S.vehicles,id),brOf=id=>byId(S.branches,id);
+const inScope=r=>!S.branchId||r.branchId===S.branchId;
+const STATUS=['Open','In progress','Waiting for parts','Ready','Delivered','Cancelled'];
+const sChip=s=>({Open:'',  'In progress':'', 'Waiting for parts':'warn',Ready:'ok',Delivered:'ok',Cancelled:'bad',Paid:'ok',Partial:'warn',Unpaid:'bad'}[s]||'');
+const vLabel=v=>v?[v.plate,[v.make,v.model,v.year].filter(Boolean).join(' ')].filter(Boolean).join(' · '):'';
+function totals(lines,discount,taxRate){const sub=(lines||[]).reduce((a,l)=>a+num(l.qty)*num(l.price),0);const disc=Math.min(num(discount),sub);const tax=(sub-disc)*num(taxRate)/100;return{sub,disc,tax,total:sub-disc+tax}}
+const paidOf=i=>(i.payments||[]).reduce((a,p)=>a+num(p.amount),0);
+function invStatus(i){const t=totals(i.lines,i.discount,i.taxRate).total,p=paidOf(i);return t>0&&p>=t-0.005?'Paid':p>0?'Partial':'Unpaid'}
+
+/* ============ Boot / auth ============ */
+async function boot(){
+  try{
+    if(FIREBASE_CONFIG){
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+      await Promise.all(['auth','firestore'].map(m=>loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-'+m+'-compat.js')));
+      DB=firebaseStore();
+    }else DB=localStore();
+  }catch(e){$('#root').replaceChildren(h('div',{class:'auth'},h('div',{class:'card'},h('h2',null,'Could not start'),h('p',{class:'muted'},'The sign-in service did not load. Check your internet and refresh.'))));return}
+  DB.auth.onChange(safe(onUser));
+  window.addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(S.profile&&ROUTES[r]&&r!==S.route){S.route=r;render()}});
+}
+async function onUser(u){
+  if(S.busy)return;
+  stopWatch();S.user=u;S.profile=null;
+  if(!u){showAuth();return}
+  let p=await DB.getProfile(u.uid);
+  if(!p){const inv=await DB.getInvite(u.email);
+    if(inv){p={uid:u.uid,email:u.email,name:inv.name||u.email,companyId:inv.companyId,role:inv.role,branchId:inv.branchId||''};await DB.setProfile(u.uid,p);await DB.delInvite(u.email).catch(()=>{})}}
+  if(!p){showNoAccess();return}
+  S.profile=p;S.branchId=isOwner()?'':p.branchId;
+  startWatch();
+  const r=location.hash.slice(1);S.route=ROUTES[r]?r:'home';
+  render();
+}
+function startWatch(){
+  const cid=S.profile.companyId,b=isOwner()?'':S.profile.branchId;
+  const on=(u)=>S.unsubs.push(u);let q=0;
+  const tick=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(()=>{if(S.company)renderPage()})};
+  on(DB.watchCompany(cid,c=>{const first=!S.company;S.company=c;if(first)render();else{renderChrome();tick()}}));
+  on(DB.watchCol(cid,'branches','',a=>{S.branches=a.sort((x,y)=>x.name.localeCompare(y.name));if(S.company){renderChrome();tick()}}));
+  on(DB.watchCol(cid,'customers','',a=>{S.customers=a.sort((x,y)=>x.name.localeCompare(y.name));tick()}));
+  on(DB.watchCol(cid,'vehicles','',a=>{S.vehicles=a;tick()}));
+  on(DB.watchCol(cid,'jobs',b,a=>{S.jobs=a.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0));tick()}));
+  on(DB.watchCol(cid,'invoices',b,a=>{S.invoices=a.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0));tick()}));
+  if(isOwner()){on(DB.watchMembers(cid,a=>{S.members=a;tick()}));on(DB.watchInvites(cid,a=>{S.invites=a;tick()}))}
+}
+function stopWatch(){S.unsubs.forEach(u=>{try{u()}catch(e){}});S.unsubs=[];S.company=null;S.branches=[];S.customers=[];S.vehicles=[];S.jobs=[];S.invoices=[];S.members=[];S.invites=[]}
+
+function field(label,input,cls){const id='f'+newId();input.id=id;return h('div',{class:'field '+(cls||'')},h('label',{for:id},label),input)}
+const inp=(v,a)=>h('input',Object.assign({class:'inp',value:v==null?'':v},a));
+const area=(v,a)=>h('textarea',Object.assign({class:'inp'},a),v||'');
+function select(opts,val,a){const s=h('select',Object.assign({class:'inp'},a));opts.forEach(o=>{const [v,l]=Array.isArray(o)?o:[o,o];s.append(h('option',{value:v},l))});s.value=val==null?'':val;return s}
+
+function showAuth(){
+  let mode='in';
+  const root=$('#root');
+  const draw=()=>{
+    const err=h('div',{class:'err',role:'alert'});
+    const email=inp('',{type:'email',autocomplete:'email',inputmode:'email'}),pw=inp('',{type:'password',autocomplete:mode==='in'?'current-password':'new-password'});
+    const name=inp('',{autocomplete:'name'}),co=inp(''),br=inp('Main branch'),code=inp('MAIN',{maxlength:6});
+    const go=h('button',{class:'btn primary',type:'submit'},mode==='in'?'Sign in':mode==='co'?'Create company':'Create my login');
+    const form=h('form',{class:'stack',onsubmit:safe(async e=>{
+      e.preventDefault();err.textContent='';go.disabled=true;
+      try{
+        if(mode==='in'){await DB.auth.signIn(email.value,pw.value)}
+        else if(mode==='inv'){await DB.auth.signUp(email.value,pw.value)}
+        else{
+          if(!name.value.trim()||!co.value.trim()||!br.value.trim())throw new Error('Please fill in your name, company and first branch.');
+          S.busy=true;
+          const u=await DB.auth.signUp(email.value,pw.value);
+          const bid=newId();
+          await DB.createCompany(u.uid,u.email,name.value.trim(),{name:co.value.trim(),currency:'QAR',taxRate:0,address:'',phone:'',email:email.value.trim(),taxNo:'',footer:'Thank you for your business.'},{id:bid,name:br.value.trim(),code:(code.value.trim()||'MAIN').toUpperCase(),address:'',phone:''});
+          S.busy=false;await onUser(u);
+        }
+      }catch(ex){S.busy=false;const m=ex&&ex.code?({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'Wrong email or password.','auth/email-already-in-use':'This email already has an account. Sign in instead.','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-email':'That email does not look right.'}[ex.code]||ex.message):ex.message;err.textContent=m||'Something went wrong.'}
+      go.disabled=false;
+    })},
+      mode==='co'&&field('Your name',name),
+      mode==='co'&&field('Company name',co),
+      mode==='co'&&h('div',{class:'grid'},field('First branch',br),field('Branch code',code)),
+      field('Email',email),field('Password',pw),
+      mode==='inv'&&h('p',{class:'muted small',style:'margin:0'},'Use the email address your manager invited. You will join their company automatically.'),
+      err,go,
+      mode==='in'&&h('button',{type:'button',class:'btn sm',onclick:safe(async()=>{if(!email.value.trim()){err.textContent='Type your email first.';return}try{await DB.auth.reset(email.value);err.style.color='var(--ok)';err.textContent='Password reset email sent.'}catch(x){err.style.color='';err.textContent=x.message}})},'Forgot password')
+    );
+    const tab=(m,l)=>h('button',{type:'button',role:'tab','aria-selected':mode===m,onclick:()=>{mode=m;draw()}},l);
+    root.replaceChildren(h('div',{class:'auth'},h('div',{class:'card'},
+      h('div',{class:'brandrow'},h('div',{class:'logo'},'W'),h('div',null,h('h1',{style:'font-size:1.2rem'},'Workshop manager'),h('div',{class:'muted small'},'Customers, vehicles, job cards and invoices'))),
+      h('div',{class:'tabs',role:'tablist'},tab('in','Sign in'),tab('co','New company'),tab('inv','I was invited')),
+      form,
+      DB.demo&&h('div',{class:'demo'},'Demo mode: accounts and data are kept only in this browser. Connect Firebase to use it with real accounts.')
+    )));
+  };
+  draw();
+}
+function showNoAccess(){
+  $('#root').replaceChildren(h('div',{class:'auth'},h('div',{class:'card stack'},h('h2',null,'No company access yet'),h('p',{class:'muted'},'You are signed in as '+S.user.email+', but this email is not part of a company. Ask your manager to invite this email, or sign out and create a new company.'),h('button',{class:'btn',onclick:()=>DB.auth.signOut()},'Sign out'))));
+}
+
+/* ============ Shell ============ */
+const ICON={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',jobs:'<path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.4 2.4-2.6-.6-.6-2.6z"/>',invoices:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',customers:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/>',vehicles:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3z"/><circle cx="7.5" cy="19" r=".5"/><circle cx="16.5" cy="19" r=".5"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
+const ROUTES={home:'Home',jobs:'Jobs',invoices:'Invoices',customers:'Customers',vehicles:'Vehicles',settings:'Settings'};
+function render(){
+  const root=$('#root');
+  root.replaceChildren(h('div',{id:'top'}),h('div',{class:'shell'},h('nav',{class:'nav',id:'nav','aria-label':'Main'}),h('main',{class:'main',id:'page'})));
+  renderChrome();renderPage();
+}
+function renderChrome(){
+  const top=$('#top'),nav=$('#nav');if(!top||!S.company)return;
+  const bsel=isOwner()&&S.branches.length>1?select([['','All branches'],...S.branches.map(b=>[b.id,b.name])],S.branchId,{'aria-label':'Branch',onchange:e=>{S.branchId=e.target.value;renderPage()}}):null;
+  const my=brOf(S.profile.branchId);
+  top.replaceWith(h('div',{id:'top',class:'top'},h('div',{class:'logo'},'W'),h('div',{class:'co'},S.company.name,h('div',{class:'small',style:'font-weight:500;opacity:.8'},isOwner()?(S.branchId?(brOf(S.branchId)||{}).name:'All branches'):(my?my.name:''))),bsel,h('button',{class:'who',onclick:accountSheet,'aria-label':'Account'},(S.profile.name||'?').slice(0,1).toUpperCase())));
+  nav.replaceChildren(...Object.entries(ROUTES).map(([r,l])=>{const b=h('button',{'aria-current':S.route===r?'page':null,onclick:()=>go(r)},h('span',{html:''}),l);const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 24 24');sv.innerHTML=ICON[r];b.replaceChild(sv,b.firstChild);return b}));
+}
+function go(r){S.route=r;S.q='';S.filter='all';try{history.replaceState(null,'','#'+r)}catch(e){}window.scrollTo(0,0);renderChrome();renderPage()}
+function renderPage(){
+  const p=$('#page');if(!p||!S.company)return;
+  const fn={home:pgHome,jobs:pgJobs,invoices:pgInvoices,customers:pgCustomers,vehicles:pgVehicles,settings:pgSettings}[S.route]||pgHome;
+  const keep=document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains('search')?{s:document.activeElement.selectionStart}:null;
+  p.replaceChildren(...[].concat(fn()).flat().filter(Boolean));
+  if(keep){const s=p.querySelector('.search');if(s){s.focus();try{s.setSelectionRange(keep.s,keep.s)}catch(e){}}}
+}
+const head=(t,...btn)=>h('div',{class:'pagehead'},h('h1',null,t),btn);
+function searchBox(ph){return h('input',{class:'inp search',type:'search',placeholder:ph,value:S.q,'aria-label':ph,oninput:e=>{S.q=e.target.value;renderPage()}})}
+const match=(q,...f)=>!q||f.join(' ').toLowerCase().includes(q.toLowerCase());
+
+/* ============ Pages ============ */
+function pgHome(){
+  const jobs=S.jobs.filter(inScope),inv=S.invoices.filter(inScope);
+  const open=jobs.filter(j=>['Open','In progress','Waiting for parts'].includes(j.status)).length,ready=jobs.filter(j=>j.status==='Ready').length;
+  const bal=inv.reduce((a,i)=>a+Math.max(0,totals(i.lines,i.discount,i.taxRate).total-paidOf(i)),0);
+  const ym=today().slice(0,7);
+  const rev=inv.reduce((a,i)=>a+(i.payments||[]).filter(p=>(p.date||'').startsWith(ym)).reduce((s,p)=>s+num(p.amount),0),0);
+  const stat=(l,v)=>h('div',{class:'card stat'},h('span',{class:'muted small'},l),h('b',{class:'num'},v));
+  return[head('Hello, '+(S.profile.name||'').split(' ')[0],h('button',{class:'btn primary',onclick:()=>jobSheet()},'+ New job card')),
+    h('div',{class:'stats'},stat('Open jobs',open),stat('Ready for delivery',ready),stat('Unpaid balance',money(bal)),stat('Received this month',money(rev))),
+    h('div',{class:'sec'},h('h2',null,'Latest job cards'),jobList(jobs.slice(0,6))),
+    S.customers.length===0&&h('div',{class:'card empty sec'},'Start by adding your first customer and their vehicle, then write a job card.',h('div',{style:'margin-top:10px'},h('button',{class:'btn primary',onclick:()=>customerSheet()},'Add customer')))];
+}
+function jobList(jobs){
+  if(!jobs.length)return h('div',{class:'card empty'},'No job cards yet.');
+  return h('div',{class:'list'},jobs.map(j=>{const c=custOf(j.customerId),v=vehOf(j.vehicleId);return h('button',{class:'row',onclick:()=>jobSheet(j)},
+    h('div',{class:'t'},h('b',null,j.number+' · '+(c?c.name:'Unknown customer')),h('span',{class:'muted small'},vLabel(v)||'No vehicle'),h('span',{class:'muted small'},fmtDate(j.date)+(S.branchId?'':(brOf(j.branchId)?' · '+brOf(j.branchId).name:'')))),
+    h('div',{class:'end'},h('span',{class:'chip '+sChip(j.status)},j.status),h('span',{class:'num small'},money(totals(j.lines,0,0).total))))}))
+}
+function pgJobs(){
+  const f=S.filter;
+  const jobs=S.jobs.filter(inScope).filter(j=>f==='all'||(f==='active'?['Open','In progress','Waiting for parts'].includes(j.status):j.status===f)).filter(j=>{const c=custOf(j.customerId),v=vehOf(j.vehicleId);return match(S.q,j.number,c&&c.name,c&&c.phone,v&&v.plate,v&&v.make,v&&v.model)});
+  const seg=[['all','All'],['active','Active'],['Ready','Ready'],['Delivered','Delivered']];
+  return[head('Job cards',h('button',{class:'btn primary',onclick:()=>jobSheet()},'+ New')),searchBox('Search number, customer or plate'),
+    h('div',{class:'seg'},seg.map(([v,l])=>h('button',{'aria-pressed':f===v,onclick:()=>{S.filter=v;renderPage()}},l))),jobList(jobs)];
+}
+function pgInvoices(){
+  const f=S.filter;
+  const list=S.invoices.filter(inScope).filter(i=>f==='all'||invStatus(i)===f).filter(i=>{const c=custOf(i.customerId),v=vehOf(i.vehicleId);return match(S.q,i.number,c&&c.name,v&&v.plate)});
+  return[head('Invoices',h('button',{class:'btn primary',onclick:()=>invoiceSheet()},'+ New')),searchBox('Search number, customer or plate'),
+    h('div',{class:'seg'},[['all','All'],['Unpaid','Unpaid'],['Partial','Partly paid'],['Paid','Paid']].map(([v,l])=>h('button',{'aria-pressed':f===v,onclick:()=>{S.filter=v;renderPage()}},l))),
+    list.length?h('div',{class:'list'},list.map(i=>{const c=custOf(i.customerId),t=totals(i.lines,i.discount,i.taxRate).total,st=invStatus(i);return h('button',{class:'row',onclick:()=>invoiceSheet(i)},
+      h('div',{class:'t'},h('b',null,i.number+' · '+(c?c.name:'Unknown customer')),h('span',{class:'muted small'},vLabel(vehOf(i.vehicleId))||'No vehicle'),h('span',{class:'muted small'},fmtDate(i.date))),
+      h('div',{class:'end'},h('span',{class:'chip '+sChip(st)},st),h('span',{class:'num small'},money(t))))})):h('div',{class:'card empty'},'No invoices yet.')];
+}
+function pgCustomers(){
+  const list=S.customers.filter(c=>match(S.q,c.name,c.phone,c.email,S.vehicles.filter(v=>v.customerId===c.id).map(v=>v.plate).join(' ')));
+  return[head('Customers',h('button',{class:'btn primary',onclick:()=>customerSheet()},'+ New')),searchBox('Search name, phone or plate'),
+    list.length?h('div',{class:'list'},list.map(c=>{const n=S.vehicles.filter(v=>v.customerId===c.id).length;return h('button',{class:'row',onclick:()=>customerSheet(c)},h('div',{class:'t'},h('b',null,c.name),h('span',{class:'muted small'},c.phone||c.email||'No contact')),h('div',{class:'end'},h('span',{class:'chip'},n+(n===1?' vehicle':' vehicles'))))})):h('div',{class:'card empty'},'No customers yet.')];
+}
+function pgVehicles(){
+  const list=S.vehicles.filter(v=>{const c=custOf(v.customerId);return match(S.q,v.plate,v.make,v.model,v.vin,c&&c.name)}).sort((a,b)=>(a.plate||'').localeCompare(b.plate||''));
+  return[head('Vehicles',h('button',{class:'btn primary',onclick:()=>vehicleSheet()},'+ New')),searchBox('Search plate, make, model or owner'),
+    list.length?h('div',{class:'list'},list.map(v=>{const c=custOf(v.customerId);return h('button',{class:'row',onclick:()=>vehicleSheet(v)},h('div',{class:'t'},h('b',null,v.plate||'No plate'),h('span',{class:'muted small'},[v.make,v.model,v.year].filter(Boolean).join(' '))),h('div',{class:'end'},h('span',{class:'small'},c?c.name:'No owner')))})):h('div',{class:'card empty'},'No vehicles yet.')];
+}
+function pgSettings(){
+  const out=[head('Settings')];
+  const c=S.company;
+  if(isOwner()){
+    const f={name:inp(c.name),cur:inp(c.currency,{maxlength:3}),tax:inp(c.taxRate,{type:'number',inputmode:'decimal',min:0}),tno:inp(c.taxNo),ph:inp(c.phone,{type:'tel'}),em:inp(c.email,{type:'email'}),ad:area(c.address),ft:inp(c.footer)};
+    out.push(h('div',{class:'card',style:'padding:16px'},h('h2',{style:'margin-bottom:12px'},'Company'),h('div',{class:'grid'},field('Company name',f.name),field('Currency code',f.cur),field('Default tax %',f.tax),field('Tax / VAT number',f.tno),field('Phone',f.ph),field('Email',f.em),field('Address',f.ad,'full'),field('Invoice footer note',f.ft,'full')),
+      h('div',{style:'margin-top:12px'},h('button',{class:'btn primary',onclick:safe(async()=>{if(!f.name.value.trim())throw new Error('Company name is required.');await DB.putCompany(S.profile.companyId,{name:f.name.value.trim(),currency:(f.cur.value.trim()||'QAR').toUpperCase(),taxRate:num(f.tax.value),taxNo:f.tno.value.trim(),phone:f.ph.value.trim(),email:f.em.value.trim(),address:f.ad.value.trim(),footer:f.ft.value.trim()});toast('Saved')})},'Save company'))));
+    out.push(h('div',{class:'sec'},h('div',{class:'pagehead'},h('h2',{style:'flex:1'},'Branches'),h('button',{class:'btn sm primary',onclick:()=>branchSheet()},'+ Add branch')),h('div',{class:'list'},S.branches.map(b=>h('button',{class:'row',onclick:()=>branchSheet(b)},h('div',{class:'t'},h('b',null,b.name),h('span',{class:'muted small'},b.address||b.phone||'')),h('span',{class:'chip'},b.code))))));
+    const inviteRows=S.invites.map(i=>h('div',{class:'row',style:'cursor:default'},h('div',{class:'t'},h('b',null,i.name||i.email),h('span',{class:'muted small'},i.email+' · '+i.role+(brOf(i.branchId)?' · '+brOf(i.branchId).name:''))),h('span',{class:'chip warn'},'Invited'),h('button',{class:'btn sm danger',onclick:safe(()=>DB.delInvite(i.email))},'Cancel')));
+    const memRows=S.members.map(m=>h('button',{class:'row',onclick:()=>memberSheet(m)},h('div',{class:'t'},h('b',null,m.name||m.email),h('span',{class:'muted small'},m.email+(brOf(m.branchId)?' · '+brOf(m.branchId).name:' · all branches'))),h('span',{class:'chip'},m.role)));
+    out.push(h('div',{class:'sec'},h('div',{class:'pagehead'},h('h2',{style:'flex:1'},'Team'),h('button',{class:'btn sm primary',onclick:inviteSheet},'+ Invite staff')),h('div',{class:'list'},memRows,inviteRows),h('p',{class:'muted small'},'Staff create their own login on the sign-in page using the invited email. Staff and managers only see their own branch.')));
+  }else out.push(h('div',{class:'card',style:'padding:16px'},h('dl',{class:'kv'},h('dt',null,'Company'),h('dd',null,c.name),h('dt',null,'Branch'),h('dd',null,(brOf(S.profile.branchId)||{}).name||'-'),h('dt',null,'Role'),h('dd',null,S.profile.role)),h('p',{class:'muted small'},'Ask the company owner to change company settings.')));
+  out.push(h('div',{class:'sec'},h('button',{class:'btn',onclick:()=>DB.auth.signOut()},'Sign out')));
+  return out;
+}
+
+/* ============ Sheets ============ */
+function openSheet(title,body,footer){
+  const veil=h('div',{class:'veil',onclick:e=>{if(e.target===veil)close()}});
+  const close=()=>{veil.remove();document.removeEventListener('keydown',esc)};
+  const esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
+  veil.append(h('div',{class:'sheet',role:'dialog','aria-modal':'true','aria-label':title},h('header',null,h('h2',null,title),h('button',{class:'x',onclick:close,'aria-label':'Close'},'×')),h('div',{class:'body'},body),footer&&h('footer',null,footer)));
+  $('#sheets').append(veil);
+  const first=veil.querySelector('input,select,textarea');if(first&&matchMedia('(min-width:700px)').matches)first.focus();
+  return{close,veil};
+}
+function delBtn(label,fn,sh){
+  let armed=false;const b=h('button',{class:'btn danger',onclick:safe(async()=>{if(!armed){armed=true;b.textContent='Tap again to delete';setTimeout(()=>{armed=false;b.textContent=label},3500);return}await fn();sh.close();toast('Deleted')})},label);return b;
+}
+function branchSheet(b){
+  const f={n:inp(b&&b.name),c:inp(b&&b.code,{maxlength:6}),a:area(b&&b.address),p:inp(b&&b.phone,{type:'tel'})};
+  const sh=openSheet(b?'Edit branch':'New branch',h('div',{class:'grid'},field('Branch name',f.n),field('Code (used in numbers)',f.c),field('Address',f.a,'full'),field('Phone',f.p,'full')),[
+    h('button',{class:'btn primary',onclick:safe(async()=>{if(!f.n.value.trim())throw new Error('Branch name is required.');const code=(f.c.value.trim()||f.n.value.trim().slice(0,3)).toUpperCase();await DB.put(S.profile.companyId,'branches',{id:b?b.id:newId(),name:f.n.value.trim(),code,address:f.a.value.trim(),phone:f.p.value.trim()});sh.close();toast('Saved')})},'Save')]);
+}
+function inviteSheet(){
+  const f={e:inp('',{type:'email',inputmode:'email'}),n:inp(''),r:select([['staff','Staff'],['manager','Manager']],'staff'),b:select(S.branches.map(b=>[b.id,b.name]),S.branches[0]&&S.branches[0].id)};
+  const sh=openSheet('Invite staff',h('div',{class:'grid'},field('Email',f.e,'full'),field('Name',f.n),field('Role',f.r),field('Branch',f.b,'full')),[
+    h('button',{class:'btn primary',onclick:safe(async()=>{const em=f.e.value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em))throw new Error('Type a valid email.');if(!f.b.value)throw new Error('Add a branch first.');await DB.putInvite({email:em,name:f.n.value.trim(),role:f.r.value,branchId:f.b.value,companyId:S.profile.companyId});sh.close();toast('Invite saved. Ask them to sign up with '+em)})},'Send invite')]);
+}
+function memberSheet(m){
+  const me=m.uid===S.profile.uid;
+  const f={r:select([['owner','Owner (all branches)'],['manager','Manager'],['staff','Staff']],m.role,{disabled:me}),b:select([['','All branches'],...S.branches.map(b=>[b.id,b.name])],m.branchId||'',{disabled:me})};
+  const sh=openSheet(m.name||m.email,h('div',{class:'stack'},h('p',{class:'muted',style:'margin:0'},m.email),field('Role',f.r),field('Branch',f.b)),me?null:[
+    h('button',{class:'btn primary',onclick:safe(async()=>{if(f.r.value!=='owner'&&!f.b.value)throw new Error('Pick a branch for this person.');await DB.setProfile(m.uid,Object.assign({},m,{role:f.r.value,branchId:f.r.value==='owner'?'':f.b.value}));sh.close();toast('Saved')})},'Save'),
+    h('span',{class:'sp'}),delBtn('Remove access',()=>DB.delProfile(m.uid),{close:()=>sh.close()})]);
+}
+function accountSheet(){
+  const th=select([['','Match my device'],['light','Light'],['dark','Dark']],document.documentElement.getAttribute('data-theme')||'',{onchange:e=>{const v=e.target.value;if(v)document.documentElement.setAttribute('data-theme',v);else document.documentElement.removeAttribute('data-theme')}});
+  const sh=openSheet('Account',h('div',{class:'stack'},h('dl',{class:'kv'},h('dt',null,'Name'),h('dd',null,S.profile.name),h('dt',null,'Email'),h('dd',null,S.user.email),h('dt',null,'Role'),h('dd',null,S.profile.role),h('dt',null,'Company'),h('dd',null,S.company.name)),field('Colour theme',th),DB.demo&&h('div',{class:'demo',style:'margin:0'},'Demo mode: your data is kept only in this browser.')),[h('button',{class:'btn',onclick:()=>{sh.close();DB.auth.signOut()}},'Sign out')]);
+}
+function customerSheet(c,done){
+  const f={n:inp(c&&c.name),p:inp(c&&c.phone,{type:'tel',inputmode:'tel'}),e:inp(c&&c.email,{type:'email'}),a:area(c&&c.address),no:area(c&&c.notes)};
+  const body=[h('div',{class:'grid'},field('Name',f.n,'full'),field('Phone',f.p),field('Email',f.e),field('Address',f.a,'full'),field('Notes',f.no,'full'))];
+  if(c){
+    const vs=S.vehicles.filter(v=>v.customerId===c.id),js=S.jobs.filter(j=>j.customerId===c.id).slice(0,8);
+    body.push(h('div',null,h('div',{class:'pagehead',style:'margin-bottom:8px'},h('h2',{style:'flex:1;font-size:1rem'},'Vehicles'),h('button',{class:'btn sm',onclick:()=>{sh.close();vehicleSheet(null,c.id)}},'+ Add vehicle')),vs.length?h('div',{class:'list'},vs.map(v=>h('button',{class:'row',onclick:()=>{sh.close();vehicleSheet(v)}},h('div',{class:'t'},h('b',null,v.plate||'No plate'),h('span',{class:'muted small'},[v.make,v.model,v.year].filter(Boolean).join(' '))),h('button',{class:'btn sm',onclick:e=>{e.stopPropagation();sh.close();jobSheet(null,{customerId:c.id,vehicleId:v.id})}},'Job card')))):h('p',{class:'muted small',style:'margin:0'},'No vehicles yet.')));
+    body.push(h('div',null,h('h2',{style:'font-size:1rem;margin-bottom:8px'},'Recent jobs'),js.length?h('div',{class:'list'},js.map(j=>h('button',{class:'row',onclick:()=>{sh.close();jobSheet(j)}},h('div',{class:'t'},h('b',null,j.number),h('span',{class:'muted small'},fmtDate(j.date)+' · '+vLabel(vehOf(j.vehicleId)))),h('span',{class:'chip '+sChip(j.status)},j.status)))):h('p',{class:'muted small',style:'margin:0'},'No jobs yet.')));
+  }
+  const sh=openSheet(c?'Customer':'New customer',body,[
+    h('button',{class:'btn primary',onclick:safe(async()=>{if(!f.n.value.trim())throw new Error('Customer name is required.');const o=Object.assign({},c,{id:c?c.id:newId(),name:f.n.value.trim(),phone:f.p.value.trim(),email:f.e.value.trim(),address:f.a.value.trim(),notes:f.no.value.trim(),createdAt:c?c.createdAt:Date.now()});await DB.put(S.profile.companyId,'customers',o);sh.close();toast('Saved');if(done)done(o)})},'Save'),
+    !c&&h('button',{class:'btn',onclick:safe(async()=>{if(!f.n.value.trim())throw new Error('Customer name is required.');const o={id:newId(),name:f.n.value.trim(),phone:f.p.value.trim(),email:f.e.value.trim(),address:f.a.value.trim(),notes:f.no.value.trim(),createdAt:Date.now()};await DB.put(S.profile.companyId,'customers',o);sh.close();if(done)done(o);else vehicleSheet(null,o.id)})},'Save and add vehicle'),
+    c&&canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(S.vehicles.some(v=>v.customerId===c.id)||S.jobs.some(j=>j.customerId===c.id))throw new Error('Remove this customer\'s vehicles and jobs first.');await DB.del(S.profile.companyId,'customers',c.id)},{close:()=>sh.close()})]]);
+}
+function vehicleSheet(v,customerId,done){
+  const f={c:select([['','Choose owner…'],...S.customers.map(c=>[c.id,c.name+(c.phone?' · '+c.phone:'')])],v?v.customerId:(customerId||'')),pl:inp(v&&v.plate,{autocapitalize:'characters'}),mk:inp(v&&v.make),md:inp(v&&v.model),yr:inp(v&&v.year,{type:'number',inputmode:'numeric',min:1950,max:2100}),co:inp(v&&v.color),vin:inp(v&&v.vin,{autocapitalize:'characters'}),od:inp(v&&v.odometer,{type:'number',inputmode:'numeric',min:0}),no:area(v&&v.notes)};
+  const newCust=h('button',{type:'button',class:'btn sm',onclick:()=>customerSheet(null,c=>{f.c.append(h('option',{value:c.id},c.name));f.c.value=c.id})},'+ New customer');
+  const sh=openSheet(v?'Vehicle':'New vehicle',h('div',{class:'grid'},h('div',{class:'full'},field('Owner',f.c),h('div',{style:'margin-top:6px'},newCust)),field('Plate number',f.pl),field('Make',f.mk),field('Model',f.md),field('Year',f.yr),field('Colour',f.co),field('Chassis / VIN',f.vin),field('Odometer (km)',f.od),field('Notes',f.no,'full')),[
+    h('button',{class:'btn primary',onclick:safe(async()=>{if(!f.c.value)throw new Error('Choose the owner first.');if(!f.pl.value.trim()&&!f.vin.value.trim())throw new Error('Enter a plate number or VIN.');const o=Object.assign({},v,{id:v?v.id:newId(),customerId:f.c.value,plate:f.pl.value.trim().toUpperCase(),make:f.mk.value.trim(),model:f.md.value.trim(),year:f.yr.value.trim(),color:f.co.value.trim(),vin:f.vin.value.trim().toUpperCase(),odometer:f.od.value.trim(),notes:f.no.value.trim()});await DB.put(S.profile.companyId,'vehicles',o);sh.close();toast('Saved');if(done)done(o)})},'Save'),
+    v&&h('button',{class:'btn',onclick:()=>{sh.close();jobSheet(null,{customerId:v.customerId,vehicleId:v.id})}},'New job card'),
+    v&&canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(S.jobs.some(j=>j.vehicleId===v.id))throw new Error('This vehicle has job cards, so it cannot be deleted.');await DB.del(S.profile.companyId,'vehicles',v.id)},{close:()=>sh.close()})]]);
+}
+/* customer + vehicle chooser used in job cards and invoices */
+function cvPicker(init){
+  const cs=select([['','Choose customer…'],...S.customers.map(c=>[c.id,c.name+(c.phone?' · '+c.phone:'')])],init.customerId||'');
+  const vs=select([['','Choose vehicle…']],'');
+  const fill=()=>{vs.replaceChildren(h('option',{value:''},cs.value?'Choose vehicle…':'Choose a customer first'));S.vehicles.filter(v=>v.customerId===cs.value).forEach(v=>vs.append(h('option',{value:v.id},vLabel(v))));vs.value=(init.vehicleId&&S.vehicles.some(v=>v.id===init.vehicleId&&v.customerId===cs.value))?init.vehicleId:''};
+  cs.onchange=()=>{init.vehicleId='';fill()};fill();
+  const nc=h('button',{type:'button',class:'btn sm',onclick:()=>customerSheet(null,c=>{cs.append(h('option',{value:c.id},c.name));cs.value=c.id;init.vehicleId='';fill();nv.click()})},'+ New customer');
+  const nv=h('button',{type:'button',class:'btn sm',onclick:()=>{if(!cs.value){toast('Choose a customer first');return}vehicleSheet(null,cs.value,v=>{fill();vs.value=v.id})}},'+ New vehicle');
+  return{cs,vs,el:h('div',{class:'grid'},h('div',{class:'full'},field('Customer',cs),h('div',{style:'margin-top:6px;display:flex;gap:8px'},nc)),h('div',{class:'full'},field('Vehicle',vs),h('div',{style:'margin-top:6px'},nv)))};
+}
+function linesEditor(lines,onChange){
+  const wrap=h('div',{class:'lines'});const data=lines.map(l=>Object.assign({},l));if(!data.length)data.push({type:'Labour',desc:'',qty:1,price:''});
+  const draw=()=>{
+    wrap.replaceChildren(...data.map((l,i)=>h('div',{class:'ln'},
+      select(['Labour','Part'],l.type,{class:'inp type','aria-label':'Type',onchange:e=>{l.type=e.target.value}}),
+      inp(l.desc,{class:'inp desc',placeholder:'Description','aria-label':'Description',oninput:e=>{l.desc=e.target.value}}),
+      inp(l.qty,{type:'number',inputmode:'decimal',min:0,step:'any','aria-label':'Quantity',oninput:e=>{l.qty=e.target.value;onChange()}}),
+      inp(l.price,{type:'number',inputmode:'decimal',min:0,step:'any',placeholder:'Price','aria-label':'Unit price',oninput:e=>{l.price=e.target.value;onChange()}}),
+      h('button',{type:'button',class:'x','aria-label':'Remove line',onclick:()=>{data.splice(i,1);if(!data.length)data.push({type:'Labour',desc:'',qty:1,price:''});draw();onChange()}},'×'))));
+  };
+  draw();
+  return{el:h('div',null,wrap,h('div',{style:'margin-top:8px'},h('button',{type:'button',class:'btn sm',onclick:()=>{data.push({type:'Labour',desc:'',qty:1,price:''});draw()}},'+ Add line'))),get:()=>data.filter(l=>l.desc.trim()||num(l.price)).map(l=>({type:l.type,desc:l.desc.trim(),qty:num(l.qty)||1,price:num(l.price)}))};
+}
+function branchForNew(){
+  if(!isOwner())return S.profile.branchId;
+  return S.branchId||(S.branches[0]&&S.branches[0].id);
+}
+function jobSheet(j,pre){
+  if(!S.branches.length){toast('Add a branch in Settings first');return}
+  const init=Object.assign({customerId:'',vehicleId:''},j||pre||{});
+  const pk=cvPicker(init);
+  const f={st:select(STATUS,j?j.status:'Open'),dt:inp(j?j.date:today(),{type:'date'}),od:inp(j&&j.odometerIn,{type:'number',inputmode:'numeric',min:0}),te:inp(j&&j.technician),co:area(j&&j.complaint),no:area(j&&j.notes),br:select(S.branches.map(b=>[b.id,b.name]),j?j.branchId:branchForNew(),{disabled:!isOwner()||!!j})};
+  const tot=h('div',{class:'totals'});
+  const le=linesEditor(j?j.lines:[],()=>upd());
+  const upd=()=>{const t=totals(le.get(),0,0);tot.replaceChildren(h('div',{class:'gt'},h('span',null,'Estimate'),h('span',{class:'num'},money(t.total))))};upd();
+  const build=()=>{if(!pk.cs.value)throw new Error('Choose a customer.');if(!pk.vs.value)throw new Error('Choose a vehicle, or add a new one.');
+    return Object.assign({},j,{id:j?j.id:newId(),branchId:j?j.branchId:f.br.value,customerId:pk.cs.value,vehicleId:pk.vs.value,status:f.st.value,date:f.dt.value||today(),odometerIn:f.od.value.trim(),technician:f.te.value.trim(),complaint:f.co.value.trim(),notes:f.no.value.trim(),lines:le.get(),createdAt:j?j.createdAt:Date.now()})};
+  const persist=async()=>{const o=build();if(!j){const b=brOf(o.branchId);o.number='JC-'+(b?b.code:'X')+'-'+String(await DB.next(S.profile.companyId,o.branchId,'job')).padStart(4,'0')}await DB.put(S.profile.companyId,'jobs',o);if(o.vehicleId&&num(o.odometerIn)){const v=vehOf(o.vehicleId);if(v&&num(v.odometer)<num(o.odometerIn))DB.put(S.profile.companyId,'vehicles',Object.assign({},v,{odometer:String(o.odometerIn)}))}return o};
+  const ex=j&&j.invoiceId?byId(S.invoices,j.invoiceId):null;
+  const sh=openSheet(j?j.number:'New job card',[
+    pk.el,
+    h('div',{class:'grid'},field('Status',f.st),field('Date',f.dt),field('Odometer in (km)',f.od),field('Technician',f.te),isOwner()&&!j&&S.branches.length>1&&field('Branch',f.br,'full'),field('Customer complaint / work requested',f.co,'full')),
+    h('div',null,h('h2',{style:'font-size:1rem;margin-bottom:8px'},'Work and parts'),le.el,h('div',{style:'margin-top:12px'},tot)),
+    field('Internal notes',f.no)],[
+    h('button',{class:'btn primary',onclick:safe(async()=>{await persist();sh.close();toast('Job card saved')})},'Save'),
+    h('button',{class:'btn',onclick:safe(async()=>{const o=await persist();sh.close();if(o.invoiceId&&byId(S.invoices,o.invoiceId)){invoiceSheet(byId(S.invoices,o.invoiceId));return}invoiceSheet(null,o)})},ex?'Open invoice':'Make invoice'),
+    j&&h('button',{class:'btn',onclick:safe(async()=>{const o=build();await makePdf('job',o)})},'PDF'),
+    j&&canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(j.invoiceId&&byId(S.invoices,j.invoiceId))throw new Error('Delete the invoice first.');await DB.del(S.profile.companyId,'jobs',j.id)},{close:()=>sh.close()})]]);
+}
+function invoiceSheet(inv,fromJob){
+  if(!S.branches.length){toast('Add a branch in Settings first');return}
+  const init=Object.assign({customerId:'',vehicleId:''},inv||(fromJob?{customerId:fromJob.customerId,vehicleId:fromJob.vehicleId}:{}));
+  const pk=cvPicker(init);
+  const pay=inv?(inv.payments||[]).slice():[];
+  const f={dt:inp(inv?inv.date:today(),{type:'date'}),di:inp(inv?inv.discount:'',{type:'number',inputmode:'decimal',min:0,step:'any'}),tx:inp(inv?inv.taxRate:S.company.taxRate,{type:'number',inputmode:'decimal',min:0,step:'any'}),no:area(inv?inv.notes:''),br:select(S.branches.map(b=>[b.id,b.name]),inv?inv.branchId:(fromJob?fromJob.branchId:branchForNew()),{disabled:!isOwner()||!!inv||!!fromJob})};
+  const tot=h('div',{class:'totals'}),payBox=h('div'),status=h('span',{class:'chip'});
+  const le=linesEditor(inv?inv.lines:(fromJob?fromJob.lines:[]),()=>upd());
+  const cur=()=>({lines:le.get(),discount:f.di.value,taxRate:f.tx.value,payments:pay});
+  const upd=()=>{const c=cur(),t=totals(c.lines,c.discount,c.taxRate),p=paidOf(c);
+    tot.replaceChildren(...[h('div',null,h('span',null,'Subtotal'),h('span',{class:'num'},money(t.sub))),t.disc>0&&h('div',null,h('span',null,'Discount'),h('span',{class:'num'},'-'+money(t.disc))),t.tax>0&&h('div',null,h('span',null,'Tax'),h('span',{class:'num'},money(t.tax))),h('div',{class:'gt'},h('span',null,'Total'),h('span',{class:'num'},money(t.total))),p>0&&h('div',null,h('span',null,'Paid'),h('span',{class:'num'},money(p))),h('div',{style:'font-weight:700'},h('span',null,'Balance'),h('span',{class:'num'},money(Math.max(0,t.total-p))))].filter(Boolean));
+    const st=invStatus(c);status.textContent=st;status.className='chip '+sChip(st);
+    payBox.replaceChildren(...pay.map((p,i)=>h('div',{class:'pay'},h('span',null,fmtDate(p.date)+' · '+p.method),h('span',null,h('b',{class:'num'},money(p.amount)),' ',h('button',{type:'button',class:'x',style:'width:28px;height:28px;font-size:1.1rem','aria-label':'Remove payment',onclick:()=>{pay.splice(i,1);upd()}},'×')))));
+  };
+  const pa={a:inp('',{type:'number',inputmode:'decimal',min:0,step:'any',placeholder:'Amount','aria-label':'Payment amount'}),m:select(['Cash','Card','Bank transfer','Cheque','Other'],'Cash',{'aria-label':'Method'})};
+  const addPay=h('button',{type:'button',class:'btn sm',onclick:()=>{const a=num(pa.a.value);if(a<=0){toast('Type the amount received');return}pay.push({date:today(),amount:a,method:pa.m.value});pa.a.value='';upd()}},'Add payment');
+  const build=()=>{if(!pk.cs.value)throw new Error('Choose a customer.');const c=cur();if(!c.lines.length)throw new Error('Add at least one line.');const t=totals(c.lines,c.discount,c.taxRate);
+    return Object.assign({},inv,{id:inv?inv.id:newId(),branchId:inv?inv.branchId:f.br.value,jobId:inv?inv.jobId:(fromJob?fromJob.id:''),customerId:pk.cs.value,vehicleId:pk.vs.value,date:f.dt.value||today(),lines:c.lines,discount:num(c.discount),taxRate:num(c.taxRate),notes:f.no.value.trim(),payments:pay,total:t.total,createdAt:inv?inv.createdAt:Date.now()})};
+  const persist=async()=>{const o=build();if(!inv){const b=brOf(o.branchId);o.number='INV-'+(b?b.code:'X')+'-'+String(await DB.next(S.profile.companyId,o.branchId,'invoice')).padStart(4,'0')}await DB.put(S.profile.companyId,'invoices',o);if(o.jobId){const jb=byId(S.jobs,o.jobId);if(jb&&jb.invoiceId!==o.id)await DB.put(S.profile.companyId,'jobs',Object.assign({},jb,{invoiceId:o.id}))}return o};
+  const sh=openSheet(inv?inv.number:'New invoice',[
+    h('div',null,status),
+    pk.el,
+    h('div',{class:'grid'},field('Date',f.dt),isOwner()&&!inv&&!fromJob&&S.branches.length>1&&field('Branch',f.br),field('Discount',f.di),field('Tax %',f.tx)),
+    h('div',null,h('h2',{style:'font-size:1rem;margin-bottom:8px'},'Items'),le.el,h('div',{style:'margin-top:12px'},tot)),
+    h('div',null,h('h2',{style:'font-size:1rem;margin-bottom:8px'},'Payments'),payBox,h('div',{style:'display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px'},pa.a,pa.m,addPay)),
+    field('Note on invoice',f.no)],[
+    h('button',{class:'btn primary',onclick:safe(async()=>{await persist();sh.close();toast('Invoice saved')})},'Save'),
+    h('button',{class:'btn',onclick:safe(async()=>{const o=await persist();await makePdf('invoice',o);sh.close()})},'Save and PDF'),
+    inv&&canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(inv.jobId){const jb=byId(S.jobs,inv.jobId);if(jb)await DB.put(S.profile.companyId,'jobs',Object.assign({},jb,{invoiceId:''}))}await DB.del(S.profile.companyId,'invoices',inv.id)},{close:()=>sh.close()})]]);
+  upd();
+}
+
+/* ============ PDF (invoice and job card) ============ */
+async function makePdf(kind,r){
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const d=new window.jspdf.jsPDF({unit:'pt',format:'a4'}),W=595,M=40,R=W-M;let y=50;
+  const co=S.company,br=brOf(r.branchId)||{},cu=custOf(r.customerId)||{},ve=vehOf(r.vehicleId)||{};
+  const T=(s,x,yy,o)=>d.text(String(s==null?'':s),x,yy,o);
+  const fm=v=>{try{return new Intl.NumberFormat('en',{minimumFractionDigits:2,maximumFractionDigits:2}).format(v)}catch(e){return v.toFixed(2)}};
+  d.setFont('helvetica','bold');d.setFontSize(18);T(co.name,M,y);
+  d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(90);y+=16;
+  [br.name?br.name+(br.address?', '+br.address:''):co.address,[co.phone||br.phone,co.email].filter(Boolean).join('  |  '),co.taxNo?'Tax no: '+co.taxNo:''].filter(Boolean).forEach(s=>{d.splitTextToSize(s,330).forEach(l=>{T(l,M,y);y+=12})});
+  d.setTextColor(0);d.setFont('helvetica','bold');d.setFontSize(20);T(kind==='invoice'?'INVOICE':'JOB CARD',R,50,{align:'right'});
+  d.setFontSize(10);d.setFont('helvetica','normal');T(r.number||'',R,68,{align:'right'});T('Date: '+fmtDate(r.date),R,82,{align:'right'});
+  if(kind==='job')T('Status: '+r.status,R,96,{align:'right'});else T('Status: '+invStatus(r),R,96,{align:'right'});
+  y=Math.max(y,120)+6;d.setDrawColor(180);d.line(M,y,R,y);y+=18;
+  d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(90);T(kind==='invoice'?'BILL TO':'CUSTOMER',M,y);T('VEHICLE',310,y);d.setTextColor(0);y+=14;d.setFont('helvetica','normal');d.setFontSize(10);
+  const L=[cu.name,cu.phone,cu.email].filter(Boolean),Rr=[ve.plate,[ve.make,ve.model,ve.year].filter(Boolean).join(' '),ve.vin?'VIN '+ve.vin:'',r.odometerIn?'Odometer '+r.odometerIn+' km':''].filter(Boolean);
+  const n=Math.max(L.length,Rr.length);for(let i=0;i<n;i++){if(L[i])T(L[i],M,y);if(Rr[i])T(Rr[i],310,y);y+=13}
+  y+=8;
+  if(kind==='job'&&(r.complaint||r.technician)){d.setFont('helvetica','bold');d.setFontSize(9);d.setTextColor(90);T('WORK REQUESTED',M,y);d.setTextColor(0);y+=13;d.setFont('helvetica','normal');d.setFontSize(10);d.splitTextToSize(r.complaint||'',R-M).forEach(l=>{T(l,M,y);y+=13});if(r.technician){T('Technician: '+r.technician,M,y);y+=13}y+=6}
+  const head=()=>{d.setFillColor(31,78,121);d.rect(M,y,R-M,20,'F');d.setTextColor(255);d.setFont('helvetica','bold');d.setFontSize(9);T('Description',M+8,y+13);T('Qty',350,y+13,{align:'right'});T('Price',435,y+13,{align:'right'});T('Amount',R-8,y+13,{align:'right'});d.setTextColor(0);d.setFont('helvetica','normal');d.setFontSize(10);y+=30};
+  head();
+  (r.lines||[]).forEach(l=>{const ds=d.splitTextToSize((l.type==='Part'?'[Part] ':'')+l.desc,270);if(y+ds.length*13>770){d.addPage();y=50;head()}
+    ds.forEach((s,i)=>{T(s,M+8,y+i*13)});T(String(l.qty),350,y,{align:'right'});T(fm(l.price),435,y,{align:'right'});T(fm(l.qty*l.price),R-8,y,{align:'right'});y+=ds.length*13+4;d.setDrawColor(225);d.line(M,y-9,R,y-9)});
+  y+=6;if(y>700){d.addPage();y=50}
+  const t=totals(r.lines,r.discount,r.taxRate),row=(a,b,bold)=>{d.setFont('helvetica',bold?'bold':'normal');T(a,360,y);T(b,R-8,y,{align:'right'});y+=15};
+  if(kind==='invoice'){row('Subtotal',fm(t.sub));if(t.disc>0)row('Discount','-'+fm(t.disc));if(t.tax>0)row('Tax ('+r.taxRate+'%)',fm(t.tax));d.setFontSize(12);row('Total ('+co.currency+')',fm(t.total),true);d.setFontSize(10);const p=paidOf(r);if(p>0){row('Paid',fm(p));row('Balance due',fm(Math.max(0,t.total-p)),true)}}
+  else{d.setFontSize(11);row('Estimate ('+co.currency+')',fm(t.sub),true);d.setFontSize(10)}
+  y+=10;d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(90);
+  if(kind==='invoice'&&r.notes)d.splitTextToSize(r.notes,R-M).forEach(l=>{T(l,M,y);y+=12});
+  if(kind==='job'){y=Math.max(y+20,700);d.setDrawColor(120);d.line(M,y,M+180,y);d.line(R-180,y,R,y);T('Customer signature',M,y+12);T('Authorised by',R-180,y+12)}
+  if(co.footer){T(co.footer,W/2,810,{align:'center'})}
+  const name=(r.number||kind)+'.pdf';
+  try{const dl=window.claude&&await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:d.output('blob')});return}}catch(e){}
+  d.save(name);
+}
+boot();
+</script>
+</body></html>
