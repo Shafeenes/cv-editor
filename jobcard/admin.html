@@ -1,0 +1,406 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Admin portal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Administrator portal where the platform owner creates companies, branches and login accounts for a workshop management app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--fg:#15233a;--muted:#5a6a7e;--line:#dbe2ea;--brand:#1f4e79;--brand-d:#15304d;--on-brand:#fff;--tint:#e6eef7;--ok:#16794a;--ok-bg:#e1f3e9;--warn:#9a5b00;--warn-bg:#fdf0d8;--bad:#b3261e;--bad-bg:#fbe4e2;--info-bg:#e3ecf8;--shadow:0 1px 2px rgba(20,35,58,.08),0 4px 14px rgba(20,35,58,.06);--font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1824;--card:#172334;--fg:#e8eef7;--muted:#9fb0c5;--line:#2a3a50;--brand:#5b9bd5;--brand-d:#0c1522;--on-brand:#08121f;--tint:#1d2f46;--ok:#58c58d;--ok-bg:#15352a;--warn:#f0b35a;--warn-bg:#3a2c12;--bad:#ff8c84;--bad-bg:#40191a;--info-bg:#1b2d46;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1824;--card:#172334;--fg:#e8eef7;--muted:#9fb0c5;--line:#2a3a50;--brand:#5b9bd5;--brand-d:#0c1522;--on-brand:#08121f;--tint:#1d2f46;--ok:#58c58d;--ok-bg:#15352a;--warn:#f0b35a;--warn-bg:#3a2c12;--bad:#ff8c84;--bad-bg:#40191a;--info-bg:#1b2d46;--shadow:none;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--font);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.2}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:.82rem}
+.right{text-align:right}
+.num{font-variant-numeric:tabular-nums}
+/* controls */
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:42px;padding:0 14px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:.88rem}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field>label{font-size:.78rem;font-weight:600;color:var(--muted)}
+.inp{width:100%;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--card);font-size:16px}
+textarea.inp{min-height:76px;resize:vertical}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid .full{grid-column:1/-1}
+@media (max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.76rem;font-weight:700;background:var(--info-bg);color:var(--brand);white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.warn{background:var(--warn-bg);color:var(--warn)}.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+/* auth */
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.auth .card{width:100%;max-width:430px;padding:22px}
+.brandrow{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-weight:800}
+.tabs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0 16px}
+.tabs button{flex:1;border:0;background:var(--card);min-height:40px;font-weight:600;cursor:pointer;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--brand);color:var(--on-brand)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.err{color:var(--bad);font-size:.88rem;min-height:1.2em}
+.demo{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:.84rem;margin-top:14px}
+/* shell */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--brand-d);color:#fff;display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.top .logo{background:#fff;color:var(--brand-d)}
+.top .co{font-weight:700;line-height:1.1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top select{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;min-height:36px;max-width:42vw;padding:0 8px}
+.top select option{color:#15233a}
+.top .who{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:50%;width:36px;height:36px;font-weight:700;cursor:pointer}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--brand-d);z-index:30}
+.shell{display:flex;min-height:100vh}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
+.nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:.68rem;font-weight:600;color:var(--muted);cursor:pointer;border-radius:8px;min-width:0}
+.nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current=page]{color:var(--brand)}
+.main{flex:1;min-width:0;padding:16px max(16px,env(safe-area-inset-right,0px)) 96px max(16px,env(safe-area-inset-left,0px));max-width:1100px;margin:0 auto;width:100%}
+@media (min-width:900px){
+ .shell{display:block}
+ .nav{top:56px;bottom:0;right:auto;width:190px;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:12px 10px;gap:2px;z-index:10}
+ .nav button{flex:none;flex-direction:row;gap:10px;font-size:.92rem;padding:10px 12px}
+ .main{margin-left:190px;max-width:none;padding-bottom:32px;width:auto}
+ .main>*{max-width:1000px;margin-left:auto;margin-right:auto}
+}
+.pagehead{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.pagehead h1{font-size:1.35rem;flex:1;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{padding:14px}
+.stat b{display:block;font-size:1.5rem;margin-top:2px}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;text-align:left;width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px}
+.row:hover{border-color:var(--brand)}
+.row .t{flex:1;min-width:0}
+.row .t b,.row .t span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .end{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.search{margin-bottom:12px}
+.seg{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.seg button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-size:.84rem;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.sec{margin-top:22px}
+.sec h2{font-size:1rem;margin-bottom:8px}
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+@media (min-width:700px){.veil{align-items:center}}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:94vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;overflow:hidden}
+@media (min-width:700px){.sheet{border-radius:18px}}
+.sheet header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.sheet header h2{flex:1;font-size:1.05rem}
+.sheet .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.sheet footer{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.sheet footer .sp{flex:1}
+.x{border:0;background:none;font-size:1.4rem;line-height:1;cursor:pointer;width:38px;height:38px;border-radius:8px;color:var(--muted)}
+.lines{display:flex;flex-direction:column;gap:8px}
+.ln{display:grid;grid-template-columns:92px minmax(0,1fr) 62px 86px 34px;gap:6px;align-items:center}
+.ln .amt{display:none}
+@media (max-width:520px){.ln{grid-template-columns:minmax(0,1fr) 64px 84px 34px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.ln .type{grid-column:1/-1}.ln .desc{grid-column:1/-1}}
+.totals{display:flex;flex-direction:column;gap:4px;margin-left:auto;min-width:220px}
+.totals div{display:flex;justify-content:space-between;gap:16px}
+.totals .gt{font-weight:800;font-size:1.1rem;border-top:1px solid var(--line);padding-top:6px}
+.pay{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--brand-d);color:#fff;padding:10px 16px;border-radius:10px;z-index:90;max-width:90vw}
+@media (min-width:900px){.toast{bottom:24px}}
+.logoprev{width:96px;height:60px;border:1px solid var(--line);border-radius:8px;background:#fff;display:grid;place-items:center;overflow:hidden}.logoprev img{max-width:100%;max-height:100%;object-fit:contain}
+.logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit;display:block}.top .logo{padding:3px;overflow:hidden}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;font-size:.92rem}
+.kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.adm{max-width:900px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px))}
+.adm .pagehead h1{font-size:1.35rem}
+.hidden{display:none!important}
+</style>
+</head><body><div id="root"></div>
+<div id="sheets"></div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+'use strict';
+/* ============ SETUP: paste your Firebase web config between the braces to switch from demo mode to real accounts ============ */
+const FIREBASE_CONFIG={
+  apiKey: "AIzaSyCKcWX6HROKOuR1UMthmGoCf2ahIYt_Yf0",
+  authDomain: "testjobcard.firebaseapp.com",
+  projectId: "testjobcard",
+  storageBucket: "testjobcard.firebasestorage.app",
+  messagingSenderId: "94488132203",
+  appId: "1:94488132203:web:cefc2cc9f997f7629a0f2e"
+};
+/* e.g. const FIREBASE_CONFIG={apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}; */
+
+const $=s=>document.querySelector(s);
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const h=(t,a,...k)=>{const e=document.createElement(t);if(a)for(const[n,v]of Object.entries(a)){if(v==null||v===false)continue;if(n==='class')e.className=v;else if(n==='style')e.style.cssText=v;else if(n.startsWith('on'))e[n]=v;else if(n==='value'||n==='checked'||n==='disabled'||n==='selected'||n==='hidden')e[n]=v;else e.setAttribute(n,v===true?'':v)}k.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(String(c)))});return e};
+const fmtDate=d=>{if(!d)return '';const [y,m,dd]=d.split('-');return dd+'/'+m+'/'+y};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),2600)}
+const safe=(f)=>async(...a)=>{try{return await f(...a)}catch(e){console.error(e);toast(e&&e.message?e.message:'Something went wrong')}};
+function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)})}
+
+/* ============ Data layer: demo (this browser only) or Firebase ============ */
+const COMPANY_DEFAULTS={active:true,currency:'QAR',taxRate:0,address:'',phone:'',email:'',taxNo:'',footer:'Thank you for your business.'};
+function localStore(){
+  const K='wm-demo-v2';let D;
+  try{D=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+  if(!D){D={users:{},profiles:{},companies:{},data:{},counters:{},admins:{},session:null};
+    D.users['admin@demo.test']={uid:'uadmin',email:'admin@demo.test',pw:'admin123'};D.admins.uadmin=true}
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+  const watchers=new Set();const note=()=>watchers.forEach(f=>f());
+  const col=(cid,c)=>((D.data[cid]=D.data[cid]||{})[c]=D.data[cid][c]||{});
+  let authCb=null;
+  const mkUser=u=>u?{uid:u.uid,email:u.email}:null;
+  const watch=(fn)=>{const f=()=>fn();watchers.add(f);f();return()=>watchers.delete(f)};
+  const fire=u=>setTimeout(()=>authCb&&authCb(mkUser(u)),0);
+  return{
+    demo:true,
+    auth:{
+      onChange(cb){authCb=cb;setTimeout(()=>cb(mkUser(D.users[D.session])),0)},
+      async signIn(email,pw){email=email.trim().toLowerCase();const u=D.users[email];if(!u||u.pw!==pw)throw new Error('Wrong email or password.');D.session=email;save();fire(u);return mkUser(u)},
+      async signOut(){D.session=null;save();authCb&&authCb(null)},
+      async reset(){throw new Error('Password reset works after you connect Firebase. Ask your administrator.')}
+    },
+    async getProfile(uid){return D.profiles[uid]||null},
+    watchCompany(cid,cb){return watch(()=>cb(D.companies[cid]))},
+    putCompany(cid,o){D.companies[cid]=Object.assign(D.companies[cid]||{},o);save();note();return Promise.resolve()},
+    watchCol(cid,c,branchId,cb){return watch(()=>cb(Object.values(col(cid,c)).filter(r=>!branchId||r.branchId===branchId)))},
+    async put(cid,c,o){col(cid,c)[o.id]=JSON.parse(JSON.stringify(o));save();note()},
+    async del(cid,c,id){delete col(cid,c)[id];save();note()},
+    async next(cid,branchId,type){const k=cid+'/'+branchId+'/'+type;D.counters[k]=(D.counters[k]||0)+1;save();return D.counters[k]},
+/*ADM*/
+    admin:{
+      async isAdmin(uid){return !!D.admins[uid]},
+      watchCompanies(cb){return watch(()=>cb(Object.values(D.companies)))},
+      watchUsers(cb){return watch(()=>cb(Object.values(D.profiles)))},
+      watchBranches(cb){return watch(()=>cb(Object.entries(D.data).flatMap(([cid,d])=>Object.values(d.branches||{}).map(b=>Object.assign({companyId:cid},b)))))},
+      async createCompany(o){const cid='c'+newId();D.companies[cid]=Object.assign({},COMPANY_DEFAULTS,o,{id:cid});save();note();return cid},
+      putBranch(cid,b){col(cid,'branches')[b.id]=b;save();note();return Promise.resolve()},
+      async createUser(u){const email=u.email.trim().toLowerCase();if(D.users[email])throw new Error('This email already has a login.');if((u.password||'').length<6)throw new Error('Password must be at least 6 characters.');const uid='u'+newId();D.users[email]={uid,email,pw:u.password};D.profiles[uid]={uid,email,name:u.name,companyId:u.companyId,role:u.role,branchId:u.branchId||'',disabled:false};save();note();return uid},
+      async setProfile(uid,o){D.profiles[uid]=o;save();note()},
+      async delProfile(uid){delete D.profiles[uid];save();note()},
+      async setPassword(uid,pw){if(pw.length<6)throw new Error('Password must be at least 6 characters.');const u=Object.values(D.users).find(x=>x.uid===uid);if(!u)throw new Error('Login not found.');u.pw=pw;save();return true},
+      async resetEmail(){throw new Error('In demo mode, use Set new password.')},
+      canSetPassword:true
+    }
+/*/ADM*/
+  };
+}
+function firebaseStore(){
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const A=firebase.auth(),F=firebase.firestore();
+  const co=cid=>F.collection('companies').doc(cid);
+  const mkUser=u=>u?{uid:u.uid,email:(u.email||'').toLowerCase()}:null;
+  const snap=d=>d.docs.map(x=>x.data());
+  return{
+    demo:false,
+    auth:{
+      onChange(cb){A.onAuthStateChanged(u=>cb(mkUser(u)))},
+      async signIn(e,p){return mkUser((await A.signInWithEmailAndPassword(e.trim(),p)).user)},
+      signOut(){return A.signOut()},
+      async reset(e){await A.sendPasswordResetEmail(e.trim())}
+    },
+    async getProfile(uid){const d=await F.collection('users').doc(uid).get();return d.exists?d.data():null},
+    watchCompany(cid,cb){return co(cid).onSnapshot(d=>cb(d.data()),e=>{console.error(e);cb(null,e)})},
+    putCompany(cid,o){return co(cid).set(o,{merge:true})},
+    watchCol(cid,c,branchId,cb){let q=co(cid).collection(c);if(branchId&&c!=='branches'&&c!=='customers'&&c!=='vehicles')q=q.where('branchId','==',branchId);return q.onSnapshot(d=>cb(snap(d)),e=>console.error(e))},
+    put(cid,c,o){return co(cid).collection(c).doc(o.id).set(JSON.parse(JSON.stringify(o)))},
+    del(cid,c,id){return co(cid).collection(c).doc(id).delete()},
+    next(cid,branchId,type){const ref=co(cid).collection('counters').doc(branchId+'_'+type);return F.runTransaction(async t=>{const d=await t.get(ref);const n=(d.exists?d.data().n:0)+1;t.set(ref,{n});return n})},
+/*ADM*/
+    admin:{
+      async isAdmin(uid){const d=await F.collection('platformAdmins').doc(uid).get();return d.exists},
+      watchCompanies(cb){return F.collection('companies').onSnapshot(d=>cb(snap(d)),e=>console.error(e))},
+      watchUsers(cb){return F.collection('users').onSnapshot(d=>cb(snap(d)),e=>console.error(e))},
+      watchBranches(cb){return F.collectionGroup('branches').onSnapshot(d=>cb(d.docs.map(x=>Object.assign({companyId:x.ref.parent.parent.id},x.data()))),e=>console.error(e))},
+      async createCompany(o){const ref=F.collection('companies').doc();await ref.set(Object.assign({},COMPANY_DEFAULTS,o,{id:ref.id}));return ref.id},
+      putBranch(cid,b){return co(cid).collection('branches').doc(b.id).set(b)},
+      async createUser(u){
+        /* a second app instance creates the login so the administrator stays signed in */
+        const sec=firebase.apps.find(a=>a.name==='sec')||firebase.initializeApp(FIREBASE_CONFIG,'sec');
+        const email=u.email.trim().toLowerCase();
+        const cred=await sec.auth().createUserWithEmailAndPassword(email,u.password);
+        await sec.auth().signOut();
+        await F.collection('users').doc(cred.user.uid).set({uid:cred.user.uid,email,name:u.name,companyId:u.companyId,role:u.role,branchId:u.branchId||'',disabled:false});
+        return cred.user.uid;
+      },
+      setProfile(uid,o){return F.collection('users').doc(uid).set(o)},
+      delProfile(uid){return F.collection('users').doc(uid).delete()},
+      async setPassword(){throw new Error('Passwords cannot be changed here. Send a reset email instead.')},
+      async resetEmail(email){await A.sendPasswordResetEmail(email)},
+      canSetPassword:false
+    }
+/*/ADM*/
+  };
+}
+let DB=null;
+const byId=(a,id)=>a.find(x=>x.id===id);
+function field(label,input,cls){const id='f'+newId();input.id=id;return h('div',{class:'field '+(cls||'')},h('label',{for:id},label),input)}
+const inp=(v,a)=>h('input',Object.assign({class:'inp',value:v==null?'':v},a));
+const area=(v,a)=>h('textarea',Object.assign({class:'inp'},a),v||'');
+function select(opts,val,a){const s=h('select',Object.assign({class:'inp'},a));opts.forEach(o=>{const [v,l]=Array.isArray(o)?o:[o,o];s.append(h('option',{value:v},l))});s.value=val==null?'':val;return s}
+async function fileToLogo(file){
+  if(!/^image\//.test(file.type))throw new Error('Please choose an image file.');
+  let bm;try{bm=await createImageBitmap(file)}catch(e){throw new Error('Could not open that image. Use a PNG or JPG.')}
+  const k=Math.min(1,400/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*k)),hh=Math.max(1,Math.round(bm.height*k));
+  const c=document.createElement('canvas');c.width=w;c.height=hh;const g=c.getContext('2d');g.drawImage(bm,0,0,w,hh);
+  let out=c.toDataURL('image/png');
+  if(out.length>150000){g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,w,hh);out=c.toDataURL('image/jpeg',0.85)}
+  if(out.length>400000)throw new Error('That image is too detailed. Try a simpler or smaller logo.');
+  return out;
+}
+function logoField(cur){
+  let val=cur||'';
+  const prev=h('div',{class:'logoprev'});
+  const draw=()=>{prev.replaceChildren(val?h('img',{src:val,alt:'Company logo'}):h('span',{class:'muted small'},'No logo'))};
+  const fi=h('input',{type:'file',accept:'image/*',hidden:true,onchange:safe(async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;val=await fileToLogo(f);draw()})});
+  draw();
+  return{get:()=>val,el:h('div',{class:'field full'},h('label',null,'Company logo (shown in the app and on PDFs)'),h('div',{style:'display:flex;gap:10px;align-items:center;flex-wrap:wrap'},prev,h('button',{type:'button',class:'btn sm',onclick:()=>fi.click()},'Choose logo'),h('button',{type:'button',class:'btn sm',onclick:()=>{val='';draw()}},'Remove')),fi)};
+}
+/* ============ Sheets ============ */
+function openSheet(title,body,footer){
+  const veil=h('div',{class:'veil',onclick:e=>{if(e.target===veil)close()}});
+  const close=()=>{veil.remove();document.removeEventListener('keydown',esc)};
+  const esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
+  veil.append(h('div',{class:'sheet',role:'dialog','aria-modal':'true','aria-label':title},h('header',null,h('h2',null,title),h('button',{class:'x',onclick:close,'aria-label':'Close'},'×')),h('div',{class:'body'},body),footer&&h('footer',null,footer)));
+  $('#sheets').append(veil);
+  const first=veil.querySelector('input,select,textarea');if(first&&matchMedia('(min-width:700px)').matches)first.focus();
+  return{close,veil};
+}
+function delBtn(label,fn,sh){
+  let armed=false;const b=h('button',{class:'btn danger',onclick:safe(async()=>{if(!armed){armed=true;b.textContent='Tap again to delete';setTimeout(()=>{armed=false;b.textContent=label},3500);return}await fn();sh.close();toast('Deleted')})},label);return b;
+}
+/* ============ Platform admin portal ============ */
+const A={user:null,companies:[],users:[],branches:[],unsubs:[],q:''};
+const ROLES=[['owner','Company admin (all branches)'],['manager','Manager (one branch)'],['staff','Staff (one branch)']];
+const roleName=r=>({owner:'Company admin',manager:'Manager',staff:'Staff'}[r]||r);
+const genPw=()=>{const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint32Array(10);crypto.getRandomValues(a);return Array.from(a,n=>c[n%c.length]).join('')};
+const appLink=()=>{try{return new URL('index.html',location.href).href.replace(/index\.html$/,'')}catch(e){return ''}};
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Press and hold the text to copy it')}}
+const brsOf=cid=>A.branches.filter(b=>b.companyId===cid).sort((a,b)=>a.name.localeCompare(b.name));
+const usersOf=cid=>A.users.filter(u=>u.companyId===cid).sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+
+async function boot(){
+  try{
+    if(FIREBASE_CONFIG){
+      await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
+      await Promise.all(['auth','firestore'].map(m=>loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-'+m+'-compat.js')));
+      DB=firebaseStore();
+    }else DB=localStore();
+  }catch(e){$('#root').replaceChildren(h('div',{class:'auth'},h('div',{class:'card'},h('h2',null,'Could not start'),h('p',{class:'muted'},'The sign-in service did not load. Check your internet and refresh.'))));return}
+  DB.auth.onChange(safe(onAdmin));
+}
+function stopA(){A.unsubs.forEach(u=>{try{u()}catch(e){}});A.unsubs=[];A.companies=[];A.users=[];A.branches=[]}
+async function onAdmin(u){
+  stopA();A.user=u;
+  if(!u){showLogin();return}
+  const ok=await DB.admin.isAdmin(u.uid).catch(()=>false);
+  if(!ok){$('#root').replaceChildren(h('div',{class:'auth'},h('div',{class:'card stack'},h('h2',null,'Not an administrator'),h('p',{class:'muted'},u.email+' is not a platform administrator.'),h('button',{class:'btn',onclick:()=>DB.auth.signOut()},'Sign out'))));return}
+  let q=0;const tick=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(()=>{renderList();A.hook&&A.hook()})};
+  A.unsubs.push(DB.admin.watchCompanies(a=>{A.companies=a.sort((x,y)=>(x.name||'').localeCompare(y.name||''));tick()}));
+  A.unsubs.push(DB.admin.watchUsers(a=>{A.users=a;tick()}));
+  A.unsubs.push(DB.admin.watchBranches(a=>{A.branches=a;tick()}));
+  renderShell();
+}
+function showLogin(){
+  const err=h('div',{class:'err',role:'alert'});
+  const email=inp('',{type:'email',autocomplete:'email',inputmode:'email',autocapitalize:'none'}),pw=inp('',{type:'password',autocomplete:'current-password'});
+  const go=h('button',{class:'btn primary',type:'submit'},'Sign in');
+  $('#root').replaceChildren(h('div',{class:'auth'},h('div',{class:'card'},
+    h('div',{class:'brandrow'},h('div',{class:'logo'},'A'),h('div',null,h('h1',{style:'font-size:1.2rem'},'Admin portal'),h('div',{class:'muted small'},'Companies, branches and logins'))),
+    h('form',{class:'stack',onsubmit:safe(async e=>{e.preventDefault();err.textContent='';go.disabled=true;try{await DB.auth.signIn(email.value,pw.value)}catch(ex){err.textContent=(ex&&ex.code&&/auth\//.test(ex.code))?'Wrong email or password.':(ex.message||'Something went wrong.')}go.disabled=false})},field('Email',email),field('Password',pw),err,go),
+    DB.demo&&typeof APPMOD!=='undefined'&&h('div',{class:'demo'},'Demo mode. Demo administrator: admin@demo.test, password admin123.','')
+  )));
+}
+function renderShell(){
+  $('#root').replaceChildren(
+    h('div',{class:'top'},h('div',{class:'logo'},'A'),h('div',{class:'co'},'Admin portal',h('div',{class:'small',style:'font-weight:500;opacity:.8'},A.user.email)),h('button',{class:'btn sm',style:'background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)',onclick:()=>DB.auth.signOut()},'Sign out')),
+    h('main',{class:'adm',id:'adm'}));
+  renderList();
+}
+function renderList(){
+  const m=$('#adm');if(!m)return;
+  const list=A.companies.filter(c=>!A.q||(c.name||'').toLowerCase().includes(A.q.toLowerCase()));
+  const sb=h('input',{class:'inp search',type:'search',placeholder:'Search companies','aria-label':'Search companies',value:A.q,oninput:e=>{A.q=e.target.value;renderList()}});
+  const focus=document.activeElement&&document.activeElement.classList.contains('search');
+  m.replaceChildren(
+    h('div',{class:'pagehead'},h('h1',null,'Companies'),h('button',{class:'btn primary',onclick:newCompanySheet},'+ New company')),
+    sb,
+    list.length?h('div',{class:'list'},list.map(c=>{const nb=brsOf(c.id).length,nu=usersOf(c.id).length;return h('button',{class:'row',onclick:()=>companySheet(c.id)},h('div',{class:'t'},h('b',null,c.name),h('span',{class:'muted small'},nb+(nb===1?' branch':' branches')+' · '+nu+(nu===1?' login':' logins'))),h('span',{class:'chip '+(c.active===false?'bad':'ok')},c.active===false?'Switched off':'Active'))})):h('div',{class:'card empty'},A.companies.length?'No company matches.':'No companies yet. Tap New company to add the first one.'));
+  if(focus){sb.focus();try{sb.setSelectionRange(sb.value.length,sb.value.length)}catch(e){}}
+}
+function credsSheet(company,u){
+  const text='Company: '+company+'\nLogin page: '+appLink()+'\nEmail: '+u.email+'\nPassword: '+u.password;
+  const sh=openSheet('Login created',h('div',{class:'stack'},h('p',{class:'muted',style:'margin:0'},'Send these details to the user. The password is shown only now.'),h('pre',{style:'white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0;font:inherit;user-select:all'},text)),[h('button',{class:'btn primary',onclick:()=>copyText(text)},'Copy details'),h('button',{class:'btn',onclick:()=>sh.close()},'Done')]);
+}
+function pwField(init){const i=inp(init||genPw(),{autocomplete:'off',autocapitalize:'none',spellcheck:'false'});const g=h('button',{type:'button',class:'btn sm',onclick:()=>{i.value=genPw()}},'Generate');return{i,el:h('div',{class:'full'},field('Password (at least 6 characters)',i),h('div',{style:'margin-top:6px'},g))}}
+function newCompanySheet(){
+  const f={n:inp(''),cur:inp('QAR',{maxlength:3}),tx:inp('0',{type:'number',inputmode:'decimal',min:0,step:'any'}),bn:inp('Main branch'),bc:inp('MAIN',{maxlength:6}),an:inp(''),ae:inp('',{type:'email',inputmode:'email',autocapitalize:'none'})};
+  const lg=logoField('');const pw=pwField();
+  const sh=openSheet('New company',h('div',{class:'stack'},
+    h('div',{class:'grid'},field('Company name',f.n,'full'),field('Currency code',f.cur),field('Default tax %',f.tx),lg.el),
+    h('div',null,h('h2',{style:'font-size:1rem;margin-bottom:8px'},'First branch'),h('div',{class:'grid'},field('Branch name',f.bn),field('Branch code',f.bc))),
+    h('div',null,h('h2',{style:'font-size:1rem;margin-bottom:8px'},'Company admin login'),h('div',{class:'grid'},field('Admin name',f.an),field('Admin email',f.ae),pw.el))),[
+    h('button',{class:'btn primary',onclick:safe(async e=>{
+      const b=e.currentTarget;
+      if(!f.n.value.trim()||!f.bn.value.trim()||!f.an.value.trim())throw new Error('Fill in the company, branch and admin name.');
+      if(!/^\S+@\S+\.\S+$/.test(f.ae.value.trim()))throw new Error('Type a valid admin email.');
+      if(pw.i.value.length<6)throw new Error('Password must be at least 6 characters.');
+      b.disabled=true;
+      try{
+        const cid=await DB.admin.createCompany({name:f.n.value.trim(),currency:(f.cur.value.trim()||'QAR').toUpperCase(),taxRate:num(f.tx.value),email:f.ae.value.trim(),logo:lg.get()});
+        await DB.admin.putBranch(cid,{id:newId(),name:f.bn.value.trim(),code:(f.bc.value.trim()||'MAIN').toUpperCase(),address:'',phone:''});
+        await DB.admin.createUser({email:f.ae.value,password:pw.i.value,name:f.an.value.trim(),companyId:cid,role:'owner',branchId:''});
+        sh.close();credsSheet(f.n.value.trim(),{email:f.ae.value.trim().toLowerCase(),password:pw.i.value});
+      }finally{b.disabled=false}
+    })},'Create company')]);
+}
+function companySheet(cid){
+  const c=byId(A.companies,cid);if(!c)return;
+  const f={n:inp(c.name),cur:inp(c.currency,{maxlength:3}),tx:inp(c.taxRate,{type:'number',inputmode:'decimal',min:0,step:'any'}),ph:inp(c.phone,{type:'tel'}),em:inp(c.email,{type:'email'}),ad:area(c.address),tn:inp(c.taxNo),st:select([['on','Active'],['off','Switched off (nobody can log in)']],c.active===false?'off':'on')};
+  const lg=logoField(c.logo);
+  const lists=h('div',{class:'stack'});
+  const drawLists=()=>{
+    const bs=brsOf(cid),us=usersOf(cid);
+    lists.replaceChildren(
+      h('div',null,h('div',{class:'pagehead',style:'margin-bottom:8px'},h('h2',{style:'flex:1;font-size:1rem'},'Branches'),h('button',{class:'btn sm',onclick:()=>branchSheet(cid)},'+ Add branch')),bs.length?h('div',{class:'list'},bs.map(b=>h('button',{class:'row',onclick:()=>branchSheet(cid,b)},h('div',{class:'t'},h('b',null,b.name),h('span',{class:'muted small'},b.address||b.phone||'')),h('span',{class:'chip'},b.code)))):h('p',{class:'muted small',style:'margin:0'},'No branches yet.')),
+      h('div',null,h('div',{class:'pagehead',style:'margin-bottom:8px'},h('h2',{style:'flex:1;font-size:1rem'},'Logins'),h('button',{class:'btn sm',onclick:()=>userSheet(cid)},'+ Add login')),us.length?h('div',{class:'list'},us.map(u=>{const b=byId(A.branches.filter(x=>x.companyId===cid),u.branchId);return h('button',{class:'row',onclick:()=>userSheet(cid,u)},h('div',{class:'t'},h('b',null,u.name||u.email),h('span',{class:'muted small'},u.email+(b?' · '+b.name:''))),h('span',{class:'chip '+(u.disabled?'bad':'')},u.disabled?'Off':roleName(u.role)))})):h('p',{class:'muted small',style:'margin:0'},'No logins yet.')));
+  };
+  drawLists();
+  A.hook=()=>{if(!document.body.contains(lists)){A.hook=null;return}drawLists()};
+  const sh=openSheet(c.name,h('div',{class:'stack'},
+    h('div',{class:'grid'},field('Company name',f.n,'full'),field('Currency code',f.cur),field('Default tax %',f.tx),field('Phone',f.ph),field('Email',f.em),field('Address',f.ad,'full'),field('Tax / VAT number',f.tn),field('Status',f.st),lg.el),lists),[
+    h('button',{class:'btn primary',onclick:safe(async()=>{if(!f.n.value.trim())throw new Error('Company name is required.');await DB.putCompany(cid,{name:f.n.value.trim(),currency:(f.cur.value.trim()||'QAR').toUpperCase(),taxRate:num(f.tx.value),phone:f.ph.value.trim(),email:f.em.value.trim(),address:f.ad.value.trim(),taxNo:f.tn.value.trim(),logo:lg.get(),active:f.st.value!=='off'});sh.close();toast('Saved')})},'Save company')]);
+}
+function branchSheet(cid,b){
+  const f={n:inp(b&&b.name),c:inp(b&&b.code,{maxlength:6}),a:area(b&&b.address),p:inp(b&&b.phone,{type:'tel'})};
+  const sh=openSheet(b?'Edit branch':'New branch',h('div',{class:'grid'},field('Branch name',f.n),field('Code (used in job and invoice numbers)',f.c),field('Address',f.a,'full'),field('Phone',f.p,'full')),[
+    h('button',{class:'btn primary',onclick:safe(async()=>{if(!f.n.value.trim())throw new Error('Branch name is required.');await DB.admin.putBranch(cid,{id:b?b.id:newId(),name:f.n.value.trim(),code:(f.c.value.trim()||f.n.value.trim().slice(0,3)).toUpperCase(),address:f.a.value.trim(),phone:f.p.value.trim()});sh.close();toast('Saved')})},'Save')]);
+}
+function userSheet(cid,u){
+  const company=(byId(A.companies,cid)||{}).name||'';
+  const bs=brsOf(cid);
+  const f={n:inp(u&&u.name),e:inp(u&&u.email,{type:'email',inputmode:'email',autocapitalize:'none',disabled:!!u}),r:select(ROLES,u?u.role:'staff'),b:select([['','Choose branch…'],...bs.map(b=>[b.id,b.name])],u?u.branchId:''),st:select([['on','Active'],['off','Switched off']],u&&u.disabled?'off':'on')};
+  const pw=pwField();
+  const bw=field('Branch',f.b);const sync=()=>{bw.classList.toggle('hidden',f.r.value==='owner')};f.r.onchange=sync;sync();
+  const np=h('input',{class:'inp',autocomplete:'off',placeholder:'At least 6 characters'});
+  const reset=u&&h('div',{class:'stack'},DB.admin.canSetPassword?[field('New password',np),h('button',{class:'btn sm',onclick:safe(async()=>{const v=np.value;await DB.admin.setPassword(u.uid,v);credsSheet(company,{email:u.email,password:v});toast('Password changed')})},'Set new password')]:h('button',{class:'btn sm',onclick:safe(async()=>{await DB.admin.resetEmail(u.email);toast('Reset email sent to '+u.email)})},'Send password reset email'));
+  const body=h('div',{class:'stack'},h('div',{class:'grid'},field('Name',f.n),field('Email (login)',f.e),field('Role',f.r),bw,u&&field('Status',f.st),!u&&pw.el),u&&h('div',null,h('h2',{style:'font-size:1rem;margin-bottom:8px'},'Password'),reset));
+  const sh=openSheet(u?(u.name||u.email):'New login',body,[
+    h('button',{class:'btn primary',onclick:safe(async e=>{
+      const role=f.r.value,branchId=role==='owner'?'':f.b.value;
+      if(!f.n.value.trim())throw new Error('Type the name.');
+      if(role!=='owner'&&!branchId)throw new Error('Choose a branch for this login.');
+      if(u){await DB.admin.setProfile(u.uid,Object.assign({},u,{name:f.n.value.trim(),role,branchId,disabled:f.st.value==='off'}));sh.close();toast('Saved');return}
+      if(!/^\S+@\S+\.\S+$/.test(f.e.value.trim()))throw new Error('Type a valid email.');
+      if(pw.i.value.length<6)throw new Error('Password must be at least 6 characters.');
+      const b=e.currentTarget;b.disabled=true;
+      try{await DB.admin.createUser({email:f.e.value,password:pw.i.value,name:f.n.value.trim(),companyId:cid,role,branchId});sh.close();credsSheet(company,{email:f.e.value.trim().toLowerCase(),password:pw.i.value})}finally{b.disabled=false}
+    })},u?'Save':'Create login'),
+    u&&[h('span',{class:'sp'}),delBtn('Remove access',()=>DB.admin.delProfile(u.uid),{close:()=>sh.close()})]]);
+}
+boot();
+
+</script>
+</body></html>

@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Workshop manager</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="Workshop management app for vehicle garages. Staff sign in to a company with branches, keep customers and their vehicles, write job cards, and create invoices with payments and PDF download. Navy and blue business look, works on phones. Also called garage management, auto repair shop software or job card and invoice system.">
+<meta name="claude:search" content="Workshop app for vehicle garages. Staff sign in to see their company and branch, keep customers and their vehicles, write job cards and create invoices with payments and PDF download.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
 :root{--bg:#f3f5f9;--card:#fff;--fg:#15233a;--muted:#5a6a7e;--line:#dbe2ea;--brand:#1f4e79;--brand-d:#15304d;--on-brand:#fff;--tint:#e6eef7;--ok:#16794a;--ok-bg:#e1f3e9;--warn:#9a5b00;--warn-bg:#fdf0d8;--bad:#b3261e;--bad-bg:#fbe4e2;--info-bg:#e3ecf8;--shadow:0 1px 2px rgba(20,35,58,.08),0 4px 14px rgba(20,35,58,.06);--font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -105,6 +105,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pay{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--brand-d);color:#fff;padding:10px 16px;border-radius:10px;z-index:90;max-width:90vw}
 @media (min-width:900px){.toast{bottom:24px}}
+.logoprev{width:96px;height:60px;border:1px solid var(--line);border-radius:8px;background:#fff;display:grid;place-items:center;overflow:hidden}.logoprev img{max-width:100%;max-height:100%;object-fit:contain}
+.logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit;display:block}.top .logo{padding:3px;overflow:hidden}
 .kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;font-size:.92rem}
 .kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -130,47 +132,41 @@ const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const h=(t,a,...k)=>{const e=document.createElement(t);if(a)for(const[n,v]of Object.entries(a)){if(v==null||v===false)continue;if(n==='class')e.className=v;else if(n==='style')e.style.cssText=v;else if(n.startsWith('on'))e[n]=v;else if(n==='value'||n==='checked'||n==='disabled'||n==='selected'||n==='hidden')e[n]=v;else e.setAttribute(n,v===true?'':v)}k.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(String(c)))});return e};
-const money=v=>{try{return new Intl.NumberFormat('en',{style:'currency',currency:(S.company&&S.company.currency)||'QAR'}).format(v||0)}catch(e){return (v||0).toFixed(2)}};
 const fmtDate=d=>{if(!d)return '';const [y,m,dd]=d.split('-');return dd+'/'+m+'/'+y};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),2600)}
 const safe=(f)=>async(...a)=>{try{return await f(...a)}catch(e){console.error(e);toast(e&&e.message?e.message:'Something went wrong')}};
 function loadScript(src){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+src+'"]'))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)})}
 
+const money=v=>{try{return new Intl.NumberFormat('en',{style:'currency',currency:(S.company&&S.company.currency)||'QAR'}).format(v||0)}catch(e){return (v||0).toFixed(2)}};
 /* ============ Data layer: demo (this browser only) or Firebase ============ */
+const COMPANY_DEFAULTS={active:true,currency:'QAR',taxRate:0,address:'',phone:'',email:'',taxNo:'',footer:'Thank you for your business.'};
 function localStore(){
-  const K='wm-demo-v1';let D;
+  const K='wm-demo-v2';let D;
   try{D=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
-  D=D||{users:{},profiles:{},companies:{},data:{},invites:{},counters:{},session:null};
+  if(!D){D={users:{},profiles:{},companies:{},data:{},counters:{},admins:{},session:null};
+    D.users['admin@demo.test']={uid:'uadmin',email:'admin@demo.test',pw:'admin123'};D.admins.uadmin=true}
   const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
   const watchers=new Set();const note=()=>watchers.forEach(f=>f());
   const col=(cid,c)=>((D.data[cid]=D.data[cid]||{})[c]=D.data[cid][c]||{});
   let authCb=null;
   const mkUser=u=>u?{uid:u.uid,email:u.email}:null;
   const watch=(fn)=>{const f=()=>fn();watchers.add(f);f();return()=>watchers.delete(f)};
+  const fire=u=>setTimeout(()=>authCb&&authCb(mkUser(u)),0);
   return{
     demo:true,
     auth:{
       onChange(cb){authCb=cb;setTimeout(()=>cb(mkUser(D.users[D.session])),0)},
-      async signUp(email,pw){email=email.trim().toLowerCase();if(D.users[email])throw new Error('This email already has an account. Sign in instead.');if(pw.length<6)throw new Error('Password must be at least 6 characters.');const u={uid:'u'+newId(),email,pw};D.users[email]=u;D.session=email;save();setTimeout(()=>authCb&&authCb(mkUser(u)),0);return mkUser(u)},
-      async signIn(email,pw){email=email.trim().toLowerCase();const u=D.users[email];if(!u||u.pw!==pw)throw new Error('Wrong email or password.');D.session=email;save();setTimeout(()=>authCb&&authCb(mkUser(u)),0);return mkUser(u)},
+      async signIn(email,pw){email=email.trim().toLowerCase();const u=D.users[email];if(!u||u.pw!==pw)throw new Error('Wrong email or password.');D.session=email;save();fire(u);return mkUser(u)},
       async signOut(){D.session=null;save();authCb&&authCb(null)},
-      async reset(){throw new Error('Password reset works after you connect Firebase.')}
+      async reset(){throw new Error('Password reset works after you connect Firebase. Ask your administrator.')}
     },
     async getProfile(uid){return D.profiles[uid]||null},
-    async setProfile(uid,o){D.profiles[uid]=o;save();note()},
-    async delProfile(uid){delete D.profiles[uid];save();note()},
-    async createCompany(uid,email,name,company,branch){const cid='c'+newId();D.companies[cid]=Object.assign({id:cid,ownerUid:uid},company);col(cid,'branches')[branch.id]=branch;D.profiles[uid]={uid,email,name,companyId:cid,role:'owner',branchId:''};save();note();return cid},
     watchCompany(cid,cb){return watch(()=>cb(D.companies[cid]))},
     putCompany(cid,o){D.companies[cid]=Object.assign(D.companies[cid]||{},o);save();note();return Promise.resolve()},
     watchCol(cid,c,branchId,cb){return watch(()=>cb(Object.values(col(cid,c)).filter(r=>!branchId||r.branchId===branchId)))},
-    watchMembers(cid,cb){return watch(()=>cb(Object.values(D.profiles).filter(p=>p.companyId===cid)))},
-    watchInvites(cid,cb){return watch(()=>cb(Object.values(D.invites).filter(p=>p.companyId===cid)))},
     async put(cid,c,o){col(cid,c)[o.id]=JSON.parse(JSON.stringify(o));save();note()},
     async del(cid,c,id){delete col(cid,c)[id];save();note()},
-    async getInvite(email){return D.invites[email.toLowerCase()]||null},
-    async putInvite(o){D.invites[o.email]=o;save();note()},
-    async delInvite(email){delete D.invites[email];save();note()},
-    async next(cid,branchId,type){const k=cid+'/'+branchId+'/'+type;D.counters[k]=(D.counters[k]||0)+1;save();return D.counters[k]}
+    async next(cid,branchId,type){const k=cid+'/'+branchId+'/'+type;D.counters[k]=(D.counters[k]||0)+1;save();return D.counters[k]},
   };
 }
 function firebaseStore(){
@@ -183,41 +179,60 @@ function firebaseStore(){
     demo:false,
     auth:{
       onChange(cb){A.onAuthStateChanged(u=>cb(mkUser(u)))},
-      async signUp(e,p){return mkUser((await A.createUserWithEmailAndPassword(e.trim(),p)).user)},
       async signIn(e,p){return mkUser((await A.signInWithEmailAndPassword(e.trim(),p)).user)},
       signOut(){return A.signOut()},
       async reset(e){await A.sendPasswordResetEmail(e.trim())}
     },
     async getProfile(uid){const d=await F.collection('users').doc(uid).get();return d.exists?d.data():null},
-    setProfile(uid,o){return F.collection('users').doc(uid).set(o)},
-    delProfile(uid){return F.collection('users').doc(uid).delete()},
-    async createCompany(uid,email,name,company,branch){
-      const cid=F.collection('companies').doc().id;
-      await co(cid).set(Object.assign({id:cid,ownerUid:uid},company));
-      await co(cid).collection('branches').doc(branch.id).set(branch);
-      await F.collection('users').doc(uid).set({uid,email,name,companyId:cid,role:'owner',branchId:''});
-      return cid;
-    },
-    watchCompany(cid,cb){return co(cid).onSnapshot(d=>cb(d.data()),e=>console.error(e))},
+    watchCompany(cid,cb){return co(cid).onSnapshot(d=>cb(d.data()),e=>{console.error(e);cb(null,e)})},
     putCompany(cid,o){return co(cid).set(o,{merge:true})},
     watchCol(cid,c,branchId,cb){let q=co(cid).collection(c);if(branchId&&c!=='branches'&&c!=='customers'&&c!=='vehicles')q=q.where('branchId','==',branchId);return q.onSnapshot(d=>cb(snap(d)),e=>console.error(e))},
-    watchMembers(cid,cb){return F.collection('users').where('companyId','==',cid).onSnapshot(d=>cb(snap(d)),e=>console.error(e))},
-    watchInvites(cid,cb){return F.collection('invites').where('companyId','==',cid).onSnapshot(d=>cb(snap(d)),e=>console.error(e))},
     put(cid,c,o){return co(cid).collection(c).doc(o.id).set(JSON.parse(JSON.stringify(o)))},
     del(cid,c,id){return co(cid).collection(c).doc(id).delete()},
-    async getInvite(email){const d=await F.collection('invites').doc(email.toLowerCase()).get();return d.exists?d.data():null},
-    putInvite(o){return F.collection('invites').doc(o.email).set(o)},
-    delInvite(email){return F.collection('invites').doc(email).delete()},
-    next(cid,branchId,type){const ref=co(cid).collection('counters').doc(branchId+'_'+type);return F.runTransaction(async t=>{const d=await t.get(ref);const n=(d.exists?d.data().n:0)+1;t.set(ref,{n});return n})}
+    next(cid,branchId,type){const ref=co(cid).collection('counters').doc(branchId+'_'+type);return F.runTransaction(async t=>{const d=await t.get(ref);const n=(d.exists?d.data().n:0)+1;t.set(ref,{n});return n})},
   };
 }
 let DB=null;
-
+const byId=(a,id)=>a.find(x=>x.id===id);
+function field(label,input,cls){const id='f'+newId();input.id=id;return h('div',{class:'field '+(cls||'')},h('label',{for:id},label),input)}
+const inp=(v,a)=>h('input',Object.assign({class:'inp',value:v==null?'':v},a));
+const area=(v,a)=>h('textarea',Object.assign({class:'inp'},a),v||'');
+function select(opts,val,a){const s=h('select',Object.assign({class:'inp'},a));opts.forEach(o=>{const [v,l]=Array.isArray(o)?o:[o,o];s.append(h('option',{value:v},l))});s.value=val==null?'':val;return s}
+async function fileToLogo(file){
+  if(!/^image\//.test(file.type))throw new Error('Please choose an image file.');
+  let bm;try{bm=await createImageBitmap(file)}catch(e){throw new Error('Could not open that image. Use a PNG or JPG.')}
+  const k=Math.min(1,400/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*k)),hh=Math.max(1,Math.round(bm.height*k));
+  const c=document.createElement('canvas');c.width=w;c.height=hh;const g=c.getContext('2d');g.drawImage(bm,0,0,w,hh);
+  let out=c.toDataURL('image/png');
+  if(out.length>150000){g.globalCompositeOperation='destination-over';g.fillStyle='#fff';g.fillRect(0,0,w,hh);out=c.toDataURL('image/jpeg',0.85)}
+  if(out.length>400000)throw new Error('That image is too detailed. Try a simpler or smaller logo.');
+  return out;
+}
+function logoField(cur){
+  let val=cur||'';
+  const prev=h('div',{class:'logoprev'});
+  const draw=()=>{prev.replaceChildren(val?h('img',{src:val,alt:'Company logo'}):h('span',{class:'muted small'},'No logo'))};
+  const fi=h('input',{type:'file',accept:'image/*',hidden:true,onchange:safe(async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;val=await fileToLogo(f);draw()})});
+  draw();
+  return{get:()=>val,el:h('div',{class:'field full'},h('label',null,'Company logo (shown in the app and on PDFs)'),h('div',{style:'display:flex;gap:10px;align-items:center;flex-wrap:wrap'},prev,h('button',{type:'button',class:'btn sm',onclick:()=>fi.click()},'Choose logo'),h('button',{type:'button',class:'btn sm',onclick:()=>{val='';draw()}},'Remove')),fi)};
+}
+/* ============ Sheets ============ */
+function openSheet(title,body,footer){
+  const veil=h('div',{class:'veil',onclick:e=>{if(e.target===veil)close()}});
+  const close=()=>{veil.remove();document.removeEventListener('keydown',esc)};
+  const esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
+  veil.append(h('div',{class:'sheet',role:'dialog','aria-modal':'true','aria-label':title},h('header',null,h('h2',null,title),h('button',{class:'x',onclick:close,'aria-label':'Close'},'×')),h('div',{class:'body'},body),footer&&h('footer',null,footer)));
+  $('#sheets').append(veil);
+  const first=veil.querySelector('input,select,textarea');if(first&&matchMedia('(min-width:700px)').matches)first.focus();
+  return{close,veil};
+}
+function delBtn(label,fn,sh){
+  let armed=false;const b=h('button',{class:'btn danger',onclick:safe(async()=>{if(!armed){armed=true;b.textContent='Tap again to delete';setTimeout(()=>{armed=false;b.textContent=label},3500);return}await fn();sh.close();toast('Deleted')})},label);return b;
+}
 /* ============ State ============ */
-const S={user:null,profile:null,company:null,branches:[],customers:[],vehicles:[],jobs:[],invoices:[],members:[],invites:[],route:'home',branchId:'',q:'',filter:'all',unsubs:[],busy:false};
+const S={user:null,profile:null,company:null,branches:[],customers:[],vehicles:[],jobs:[],invoices:[],route:'home',branchId:'',q:'',filter:'all',unsubs:[],};
 const isOwner=()=>S.profile&&S.profile.role==='owner';
 const canDelete=()=>S.profile&&S.profile.role!=='staff';
-const byId=(a,id)=>a.find(x=>x.id===id);
 const custOf=id=>byId(S.customers,id),vehOf=id=>byId(S.vehicles,id),brOf=id=>byId(S.branches,id);
 const inScope=r=>!S.branchId||r.branchId===S.branchId;
 const STATUS=['Open','In progress','Waiting for parts','Ready','Delivered','Cancelled'];
@@ -240,81 +255,50 @@ async function boot(){
   window.addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(S.profile&&ROUTES[r]&&r!==S.route){S.route=r;render()}});
 }
 async function onUser(u){
-  if(S.busy)return;
   stopWatch();S.user=u;S.profile=null;
   if(!u){showAuth();return}
-  let p=await DB.getProfile(u.uid);
-  if(!p){const inv=await DB.getInvite(u.email);
-    if(inv){p={uid:u.uid,email:u.email,name:inv.name||u.email,companyId:inv.companyId,role:inv.role,branchId:inv.branchId||''};await DB.setProfile(u.uid,p);await DB.delInvite(u.email).catch(()=>{})}}
-  if(!p){showNoAccess();return}
+  const p=await DB.getProfile(u.uid);
+  if(!p){showBlocked('No company access','You are signed in as '+u.email+', but this login is not linked to a company. Please contact your administrator.');return}
+  if(p.disabled){showBlocked('Account switched off','This login has been switched off. Please contact your administrator.');return}
   S.profile=p;S.branchId=isOwner()?'':p.branchId;
-  startWatch();
+  $('#root').replaceChildren(h('div',{class:'auth'},h('div',{class:'muted'},'Loading…')));
   const r=location.hash.slice(1);S.route=ROUTES[r]?r:'home';
-  render();
+  startWatch();
 }
 function startWatch(){
   const cid=S.profile.companyId,b=isOwner()?'':S.profile.branchId;
   const on=(u)=>S.unsubs.push(u);let q=0;
   const tick=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(()=>{if(S.company)renderPage()})};
-  on(DB.watchCompany(cid,c=>{const first=!S.company;S.company=c;if(first)render();else{renderChrome();tick()}}));
+  on(DB.watchCompany(cid,(c,err)=>{if(err){stopWatch();showBlocked('Cannot open your company','Your company may be switched off, or this login has no access. Please contact your administrator.');return}if(!c)return;if(c.active===false){stopWatch();showBlocked('Company account switched off','Access for '+c.name+' is switched off. Please contact your administrator.');return}const first=!S.company;S.company=c;if(first)render();else{renderChrome();tick()}}));
   on(DB.watchCol(cid,'branches','',a=>{S.branches=a.sort((x,y)=>x.name.localeCompare(y.name));if(S.company){renderChrome();tick()}}));
   on(DB.watchCol(cid,'customers','',a=>{S.customers=a.sort((x,y)=>x.name.localeCompare(y.name));tick()}));
   on(DB.watchCol(cid,'vehicles','',a=>{S.vehicles=a;tick()}));
   on(DB.watchCol(cid,'jobs',b,a=>{S.jobs=a.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0));tick()}));
   on(DB.watchCol(cid,'invoices',b,a=>{S.invoices=a.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0));tick()}));
-  if(isOwner()){on(DB.watchMembers(cid,a=>{S.members=a;tick()}));on(DB.watchInvites(cid,a=>{S.invites=a;tick()}))}
 }
-function stopWatch(){S.unsubs.forEach(u=>{try{u()}catch(e){}});S.unsubs=[];S.company=null;S.branches=[];S.customers=[];S.vehicles=[];S.jobs=[];S.invoices=[];S.members=[];S.invites=[]}
-
-function field(label,input,cls){const id='f'+newId();input.id=id;return h('div',{class:'field '+(cls||'')},h('label',{for:id},label),input)}
-const inp=(v,a)=>h('input',Object.assign({class:'inp',value:v==null?'':v},a));
-const area=(v,a)=>h('textarea',Object.assign({class:'inp'},a),v||'');
-function select(opts,val,a){const s=h('select',Object.assign({class:'inp'},a));opts.forEach(o=>{const [v,l]=Array.isArray(o)?o:[o,o];s.append(h('option',{value:v},l))});s.value=val==null?'':val;return s}
+function stopWatch(){S.unsubs.forEach(u=>{try{u()}catch(e){}});S.unsubs=[];S.company=null;S.branches=[];S.customers=[];S.vehicles=[];S.jobs=[];S.invoices=[]}
 
 function showAuth(){
-  let mode='in';
   const root=$('#root');
-  const draw=()=>{
-    const err=h('div',{class:'err',role:'alert'});
-    const email=inp('',{type:'email',autocomplete:'email',inputmode:'email'}),pw=inp('',{type:'password',autocomplete:mode==='in'?'current-password':'new-password'});
-    const name=inp('',{autocomplete:'name'}),co=inp(''),br=inp('Main branch'),code=inp('MAIN',{maxlength:6});
-    const go=h('button',{class:'btn primary',type:'submit'},mode==='in'?'Sign in':mode==='co'?'Create company':'Create my login');
-    const form=h('form',{class:'stack',onsubmit:safe(async e=>{
-      e.preventDefault();err.textContent='';go.disabled=true;
-      try{
-        if(mode==='in'){await DB.auth.signIn(email.value,pw.value)}
-        else if(mode==='inv'){await DB.auth.signUp(email.value,pw.value)}
-        else{
-          if(!name.value.trim()||!co.value.trim()||!br.value.trim())throw new Error('Please fill in your name, company and first branch.');
-          S.busy=true;
-          const u=await DB.auth.signUp(email.value,pw.value);
-          const bid=newId();
-          await DB.createCompany(u.uid,u.email,name.value.trim(),{name:co.value.trim(),currency:'QAR',taxRate:0,address:'',phone:'',email:email.value.trim(),taxNo:'',footer:'Thank you for your business.'},{id:bid,name:br.value.trim(),code:(code.value.trim()||'MAIN').toUpperCase(),address:'',phone:''});
-          S.busy=false;await onUser(u);
-        }
-      }catch(ex){S.busy=false;const m=ex&&ex.code?({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'Wrong email or password.','auth/email-already-in-use':'This email already has an account. Sign in instead.','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-email':'That email does not look right.'}[ex.code]||ex.message):ex.message;err.textContent=m||'Something went wrong.'}
-      go.disabled=false;
-    })},
-      mode==='co'&&field('Your name',name),
-      mode==='co'&&field('Company name',co),
-      mode==='co'&&h('div',{class:'grid'},field('First branch',br),field('Branch code',code)),
-      field('Email',email),field('Password',pw),
-      mode==='inv'&&h('p',{class:'muted small',style:'margin:0'},'Use the email address your manager invited. You will join their company automatically.'),
-      err,go,
-      mode==='in'&&h('button',{type:'button',class:'btn sm',onclick:safe(async()=>{if(!email.value.trim()){err.textContent='Type your email first.';return}try{await DB.auth.reset(email.value);err.style.color='var(--ok)';err.textContent='Password reset email sent.'}catch(x){err.style.color='';err.textContent=x.message}})},'Forgot password')
-    );
-    const tab=(m,l)=>h('button',{type:'button',role:'tab','aria-selected':mode===m,onclick:()=>{mode=m;draw()}},l);
-    root.replaceChildren(h('div',{class:'auth'},h('div',{class:'card'},
-      h('div',{class:'brandrow'},h('div',{class:'logo'},'W'),h('div',null,h('h1',{style:'font-size:1.2rem'},'Workshop manager'),h('div',{class:'muted small'},'Customers, vehicles, job cards and invoices'))),
-      h('div',{class:'tabs',role:'tablist'},tab('in','Sign in'),tab('co','New company'),tab('inv','I was invited')),
-      form,
-      DB.demo&&h('div',{class:'demo'},'Demo mode: accounts and data are kept only in this browser. Connect Firebase to use it with real accounts.')
-    )));
-  };
-  draw();
+  const err=h('div',{class:'err',role:'alert'});
+  const email=inp('',{type:'email',autocomplete:'email',inputmode:'email',autocapitalize:'none'}),pw=inp('',{type:'password',autocomplete:'current-password'});
+  const go=h('button',{class:'btn primary',type:'submit'},'Sign in');
+  const form=h('form',{class:'stack',onsubmit:safe(async e=>{
+    e.preventDefault();err.style.color='';err.textContent='';go.disabled=true;
+    try{await DB.auth.signIn(email.value,pw.value)}
+    catch(ex){const m=ex&&ex.code?({'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'Wrong email or password.','auth/invalid-email':'That email does not look right.','auth/too-many-requests':'Too many tries. Wait a few minutes and try again.'}[ex.code]||ex.message):ex.message;err.textContent=m||'Something went wrong.'}
+    go.disabled=false;
+  })},
+    field('Email',email),field('Password',pw),err,go,
+    h('button',{type:'button',class:'btn sm',onclick:safe(async()=>{if(!email.value.trim()){err.style.color='';err.textContent='Type your email first.';return}try{await DB.auth.reset(email.value);err.style.color='var(--ok)';err.textContent='Password reset email sent. Check your inbox.'}catch(x){err.style.color='';err.textContent=x.message}})},'Forgot password'));
+  root.replaceChildren(h('div',{class:'auth'},h('div',{class:'card'},
+    h('div',{class:'brandrow'},h('div',{class:'logo'},'W'),h('div',null,h('h1',{style:'font-size:1.2rem'},'Workshop manager'),h('div',{class:'muted small'},'Sign in to your company'))),
+    form,
+    DB.demo&&typeof ADMMOD!=='undefined'&&h('div',{class:'demo'},'Demo mode: data stays only in this browser. Accounts are made in the admin portal.',h('br'),'')
+  )));
 }
-function showNoAccess(){
-  $('#root').replaceChildren(h('div',{class:'auth'},h('div',{class:'card stack'},h('h2',null,'No company access yet'),h('p',{class:'muted'},'You are signed in as '+S.user.email+', but this email is not part of a company. Ask your manager to invite this email, or sign out and create a new company.'),h('button',{class:'btn',onclick:()=>DB.auth.signOut()},'Sign out'))));
+function showBlocked(title,msg){
+  $('#root').replaceChildren(h('div',{class:'auth'},h('div',{class:'card stack'},h('h2',null,title),h('p',{class:'muted'},msg),h('button',{class:'btn',onclick:()=>DB.auth.signOut()},'Sign out'))));
 }
 
 /* ============ Shell ============ */
@@ -329,7 +313,7 @@ function renderChrome(){
   const top=$('#top'),nav=$('#nav');if(!top||!S.company)return;
   const bsel=isOwner()&&S.branches.length>1?select([['','All branches'],...S.branches.map(b=>[b.id,b.name])],S.branchId,{'aria-label':'Branch',onchange:e=>{S.branchId=e.target.value;renderPage()}}):null;
   const my=brOf(S.profile.branchId);
-  top.replaceWith(h('div',{id:'top',class:'top'},h('div',{class:'logo'},'W'),h('div',{class:'co'},S.company.name,h('div',{class:'small',style:'font-weight:500;opacity:.8'},isOwner()?(S.branchId?(brOf(S.branchId)||{}).name:'All branches'):(my?my.name:''))),bsel,h('button',{class:'who',onclick:accountSheet,'aria-label':'Account'},(S.profile.name||'?').slice(0,1).toUpperCase())));
+  top.replaceWith(h('div',{id:'top',class:'top'},h('div',{class:'logo'},S.company.logo?h('img',{src:S.company.logo,alt:''}):'W'),h('div',{class:'co'},S.company.name,h('div',{class:'small',style:'font-weight:500;opacity:.8'},isOwner()?(S.branchId?(brOf(S.branchId)||{}).name:'All branches'):(my?my.name:''))),bsel,h('button',{class:'who',onclick:accountSheet,'aria-label':'Account'},(S.profile.name||'?').slice(0,1).toUpperCase())));
   nav.replaceChildren(...Object.entries(ROUTES).map(([r,l])=>{const b=h('button',{'aria-current':S.route===r?'page':null,onclick:()=>go(r)},h('span',{html:''}),l);const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 24 24');sv.innerHTML=ICON[r];b.replaceChild(sv,b.firstChild);return b}));
 }
 function go(r){S.route=r;S.q='';S.filter='all';try{history.replaceState(null,'','#'+r)}catch(e){}window.scrollTo(0,0);renderChrome();renderPage()}
@@ -389,55 +373,23 @@ function pgVehicles(){
   return[head('Vehicles',h('button',{class:'btn primary',onclick:()=>vehicleSheet()},'+ New')),searchBox('Search plate, make, model or owner'),
     list.length?h('div',{class:'list'},list.map(v=>{const c=custOf(v.customerId);return h('button',{class:'row',onclick:()=>vehicleSheet(v)},h('div',{class:'t'},h('b',null,v.plate||'No plate'),h('span',{class:'muted small'},[v.make,v.model,v.year].filter(Boolean).join(' '))),h('div',{class:'end'},h('span',{class:'small'},c?c.name:'No owner')))})):h('div',{class:'card empty'},'No vehicles yet.')];
 }
+const roleLabel=r=>({owner:'Company admin',manager:'Manager',staff:'Staff'}[r]||r);
 function pgSettings(){
   const out=[head('Settings')];
   const c=S.company;
   if(isOwner()){
-    const f={name:inp(c.name),cur:inp(c.currency,{maxlength:3}),tax:inp(c.taxRate,{type:'number',inputmode:'decimal',min:0}),tno:inp(c.taxNo),ph:inp(c.phone,{type:'tel'}),em:inp(c.email,{type:'email'}),ad:area(c.address),ft:inp(c.footer)};
-    out.push(h('div',{class:'card',style:'padding:16px'},h('h2',{style:'margin-bottom:12px'},'Company'),h('div',{class:'grid'},field('Company name',f.name),field('Currency code',f.cur),field('Default tax %',f.tax),field('Tax / VAT number',f.tno),field('Phone',f.ph),field('Email',f.em),field('Address',f.ad,'full'),field('Invoice footer note',f.ft,'full')),
-      h('div',{style:'margin-top:12px'},h('button',{class:'btn primary',onclick:safe(async()=>{if(!f.name.value.trim())throw new Error('Company name is required.');await DB.putCompany(S.profile.companyId,{name:f.name.value.trim(),currency:(f.cur.value.trim()||'QAR').toUpperCase(),taxRate:num(f.tax.value),taxNo:f.tno.value.trim(),phone:f.ph.value.trim(),email:f.em.value.trim(),address:f.ad.value.trim(),footer:f.ft.value.trim()});toast('Saved')})},'Save company'))));
-    out.push(h('div',{class:'sec'},h('div',{class:'pagehead'},h('h2',{style:'flex:1'},'Branches'),h('button',{class:'btn sm primary',onclick:()=>branchSheet()},'+ Add branch')),h('div',{class:'list'},S.branches.map(b=>h('button',{class:'row',onclick:()=>branchSheet(b)},h('div',{class:'t'},h('b',null,b.name),h('span',{class:'muted small'},b.address||b.phone||'')),h('span',{class:'chip'},b.code))))));
-    const inviteRows=S.invites.map(i=>h('div',{class:'row',style:'cursor:default'},h('div',{class:'t'},h('b',null,i.name||i.email),h('span',{class:'muted small'},i.email+' · '+i.role+(brOf(i.branchId)?' · '+brOf(i.branchId).name:''))),h('span',{class:'chip warn'},'Invited'),h('button',{class:'btn sm danger',onclick:safe(()=>DB.delInvite(i.email))},'Cancel')));
-    const memRows=S.members.map(m=>h('button',{class:'row',onclick:()=>memberSheet(m)},h('div',{class:'t'},h('b',null,m.name||m.email),h('span',{class:'muted small'},m.email+(brOf(m.branchId)?' · '+brOf(m.branchId).name:' · all branches'))),h('span',{class:'chip'},m.role)));
-    out.push(h('div',{class:'sec'},h('div',{class:'pagehead'},h('h2',{style:'flex:1'},'Team'),h('button',{class:'btn sm primary',onclick:inviteSheet},'+ Invite staff')),h('div',{class:'list'},memRows,inviteRows),h('p',{class:'muted small'},'Staff create their own login on the sign-in page using the invited email. Staff and managers only see their own branch.')));
-  }else out.push(h('div',{class:'card',style:'padding:16px'},h('dl',{class:'kv'},h('dt',null,'Company'),h('dd',null,c.name),h('dt',null,'Branch'),h('dd',null,(brOf(S.profile.branchId)||{}).name||'-'),h('dt',null,'Role'),h('dd',null,S.profile.role)),h('p',{class:'muted small'},'Ask the company owner to change company settings.')));
+    const f={name:inp(c.name),cur:inp(c.currency,{maxlength:3}),tax:inp(c.taxRate,{type:'number',inputmode:'decimal',min:0}),tno:inp(c.taxNo),ph:inp(c.phone,{type:'tel'}),em:inp(c.email,{type:'email'}),ad:area(c.address),ft:inp(c.footer),lg:logoField(c.logo)};
+    out.push(h('div',{class:'card',style:'padding:16px'},h('h2',{style:'margin-bottom:4px'},'Company details'),h('p',{class:'muted small',style:'margin:0 0 12px'},'These appear on your invoices and job cards.'),h('div',{class:'grid'},field('Company name',f.name),field('Currency code',f.cur),field('Default tax %',f.tax),field('Tax / VAT number',f.tno),field('Phone',f.ph),field('Email',f.em),field('Address',f.ad,'full'),field('Invoice footer note',f.ft,'full'),f.lg.el),
+      h('div',{style:'margin-top:12px'},h('button',{class:'btn primary',onclick:safe(async()=>{if(!f.name.value.trim())throw new Error('Company name is required.');await DB.putCompany(S.profile.companyId,{name:f.name.value.trim(),currency:(f.cur.value.trim()||'QAR').toUpperCase(),taxRate:num(f.tax.value),taxNo:f.tno.value.trim(),phone:f.ph.value.trim(),email:f.em.value.trim(),address:f.ad.value.trim(),footer:f.ft.value.trim(),logo:f.lg.get()});toast('Saved')})},'Save details'))));
+  }
+  out.push(h('div',{class:'card',style:'padding:16px;margin-top:16px'},h('dl',{class:'kv'},h('dt',null,'Signed in'),h('dd',null,S.user.email),h('dt',null,'Role'),h('dd',null,roleLabel(S.profile.role)),h('dt',null,'Company'),h('dd',null,c.name),h('dt',null,isOwner()?'Branches':'Branch'),h('dd',null,isOwner()?(S.branches.map(b=>b.name).join(', ')||'-'):((brOf(S.profile.branchId)||{}).name||'-'))),h('p',{class:'muted small',style:'margin:12px 0 0'},'Branches and logins are managed by your administrator.')));
   out.push(h('div',{class:'sec'},h('button',{class:'btn',onclick:()=>DB.auth.signOut()},'Sign out')));
   return out;
 }
 
-/* ============ Sheets ============ */
-function openSheet(title,body,footer){
-  const veil=h('div',{class:'veil',onclick:e=>{if(e.target===veil)close()}});
-  const close=()=>{veil.remove();document.removeEventListener('keydown',esc)};
-  const esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
-  veil.append(h('div',{class:'sheet',role:'dialog','aria-modal':'true','aria-label':title},h('header',null,h('h2',null,title),h('button',{class:'x',onclick:close,'aria-label':'Close'},'×')),h('div',{class:'body'},body),footer&&h('footer',null,footer)));
-  $('#sheets').append(veil);
-  const first=veil.querySelector('input,select,textarea');if(first&&matchMedia('(min-width:700px)').matches)first.focus();
-  return{close,veil};
-}
-function delBtn(label,fn,sh){
-  let armed=false;const b=h('button',{class:'btn danger',onclick:safe(async()=>{if(!armed){armed=true;b.textContent='Tap again to delete';setTimeout(()=>{armed=false;b.textContent=label},3500);return}await fn();sh.close();toast('Deleted')})},label);return b;
-}
-function branchSheet(b){
-  const f={n:inp(b&&b.name),c:inp(b&&b.code,{maxlength:6}),a:area(b&&b.address),p:inp(b&&b.phone,{type:'tel'})};
-  const sh=openSheet(b?'Edit branch':'New branch',h('div',{class:'grid'},field('Branch name',f.n),field('Code (used in numbers)',f.c),field('Address',f.a,'full'),field('Phone',f.p,'full')),[
-    h('button',{class:'btn primary',onclick:safe(async()=>{if(!f.n.value.trim())throw new Error('Branch name is required.');const code=(f.c.value.trim()||f.n.value.trim().slice(0,3)).toUpperCase();await DB.put(S.profile.companyId,'branches',{id:b?b.id:newId(),name:f.n.value.trim(),code,address:f.a.value.trim(),phone:f.p.value.trim()});sh.close();toast('Saved')})},'Save')]);
-}
-function inviteSheet(){
-  const f={e:inp('',{type:'email',inputmode:'email'}),n:inp(''),r:select([['staff','Staff'],['manager','Manager']],'staff'),b:select(S.branches.map(b=>[b.id,b.name]),S.branches[0]&&S.branches[0].id)};
-  const sh=openSheet('Invite staff',h('div',{class:'grid'},field('Email',f.e,'full'),field('Name',f.n),field('Role',f.r),field('Branch',f.b,'full')),[
-    h('button',{class:'btn primary',onclick:safe(async()=>{const em=f.e.value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em))throw new Error('Type a valid email.');if(!f.b.value)throw new Error('Add a branch first.');await DB.putInvite({email:em,name:f.n.value.trim(),role:f.r.value,branchId:f.b.value,companyId:S.profile.companyId});sh.close();toast('Invite saved. Ask them to sign up with '+em)})},'Send invite')]);
-}
-function memberSheet(m){
-  const me=m.uid===S.profile.uid;
-  const f={r:select([['owner','Owner (all branches)'],['manager','Manager'],['staff','Staff']],m.role,{disabled:me}),b:select([['','All branches'],...S.branches.map(b=>[b.id,b.name])],m.branchId||'',{disabled:me})};
-  const sh=openSheet(m.name||m.email,h('div',{class:'stack'},h('p',{class:'muted',style:'margin:0'},m.email),field('Role',f.r),field('Branch',f.b)),me?null:[
-    h('button',{class:'btn primary',onclick:safe(async()=>{if(f.r.value!=='owner'&&!f.b.value)throw new Error('Pick a branch for this person.');await DB.setProfile(m.uid,Object.assign({},m,{role:f.r.value,branchId:f.r.value==='owner'?'':f.b.value}));sh.close();toast('Saved')})},'Save'),
-    h('span',{class:'sp'}),delBtn('Remove access',()=>DB.delProfile(m.uid),{close:()=>sh.close()})]);
-}
 function accountSheet(){
   const th=select([['','Match my device'],['light','Light'],['dark','Dark']],document.documentElement.getAttribute('data-theme')||'',{onchange:e=>{const v=e.target.value;if(v)document.documentElement.setAttribute('data-theme',v);else document.documentElement.removeAttribute('data-theme')}});
-  const sh=openSheet('Account',h('div',{class:'stack'},h('dl',{class:'kv'},h('dt',null,'Name'),h('dd',null,S.profile.name),h('dt',null,'Email'),h('dd',null,S.user.email),h('dt',null,'Role'),h('dd',null,S.profile.role),h('dt',null,'Company'),h('dd',null,S.company.name)),field('Colour theme',th),DB.demo&&h('div',{class:'demo',style:'margin:0'},'Demo mode: your data is kept only in this browser.')),[h('button',{class:'btn',onclick:()=>{sh.close();DB.auth.signOut()}},'Sign out')]);
+  const sh=openSheet('Account',h('div',{class:'stack'},h('dl',{class:'kv'},h('dt',null,'Name'),h('dd',null,S.profile.name),h('dt',null,'Email'),h('dd',null,S.user.email),h('dt',null,'Role'),h('dd',null,roleLabel(S.profile.role)),h('dt',null,'Company'),h('dd',null,S.company.name)),field('Colour theme',th),DB.demo&&typeof ADMMOD!=='undefined'&&h('div',{class:'demo',style:'margin:0'},'Demo mode: your data is kept only in this browser.')),[h('button',{class:'btn',onclick:()=>{sh.close();DB.auth.signOut()}},'Sign out')]);
 }
 function customerSheet(c,done){
   const f={n:inp(c&&c.name),p:inp(c&&c.phone,{type:'tel',inputmode:'tel'}),e:inp(c&&c.email,{type:'email'}),a:area(c&&c.address),no:area(c&&c.notes)};
@@ -548,9 +500,11 @@ async function makePdf(kind,r){
   const co=S.company,br=brOf(r.branchId)||{},cu=custOf(r.customerId)||{},ve=vehOf(r.vehicleId)||{};
   const T=(s,x,yy,o)=>d.text(String(s==null?'':s),x,yy,o);
   const fm=v=>{try{return new Intl.NumberFormat('en',{minimumFractionDigits:2,maximumFractionDigits:2}).format(v)}catch(e){return v.toFixed(2)}};
-  d.setFont('helvetica','bold');d.setFontSize(18);T(co.name,M,y);
+  let hx=M;
+  if(co.logo){try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=co.logo});const k=Math.min(150/im.width,56/im.height),lw=im.width*k,lh=im.height*k;d.addImage(co.logo,co.logo.startsWith('data:image/png')?'PNG':'JPEG',M,40,lw,lh);hx=M+lw+14}catch(e){}}
+  d.setFont('helvetica','bold');d.setFontSize(18);T(co.name,hx,y);
   d.setFont('helvetica','normal');d.setFontSize(9);d.setTextColor(90);y+=16;
-  [br.name?br.name+(br.address?', '+br.address:''):co.address,[co.phone||br.phone,co.email].filter(Boolean).join('  |  '),co.taxNo?'Tax no: '+co.taxNo:''].filter(Boolean).forEach(s=>{d.splitTextToSize(s,330).forEach(l=>{T(l,M,y);y+=12})});
+  [br.name?br.name+(br.address?', '+br.address:''):co.address,[co.phone||br.phone,co.email].filter(Boolean).join('  |  '),co.taxNo?'Tax no: '+co.taxNo:''].filter(Boolean).forEach(s=>{d.splitTextToSize(s,Math.max(180,330-(hx-M))).forEach(l=>{T(l,hx,y);y+=12})});
   d.setTextColor(0);d.setFont('helvetica','bold');d.setFontSize(20);T(kind==='invoice'?'INVOICE':'JOB CARD',R,50,{align:'right'});
   d.setFontSize(10);d.setFont('helvetica','normal');T(r.number||'',R,68,{align:'right'});T('Date: '+fmtDate(r.date),R,82,{align:'right'});
   if(kind==='job')T('Status: '+r.status,R,96,{align:'right'});else T('Status: '+invStatus(r),R,96,{align:'right'});
@@ -576,6 +530,8 @@ async function makePdf(kind,r){
   try{const dl=window.claude&&await window.claude.use('downloads');if(dl){await dl.save({filename:name,data:d.output('blob')});return}}catch(e){}
   d.save(name);
 }
+
 boot();
+
 </script>
 </body></html>
