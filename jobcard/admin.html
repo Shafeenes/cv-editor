@@ -326,7 +326,7 @@ const SHEETS=[];let hdepth=0,ignorePop=0,recon=0;
 function reconcile(){clearTimeout(recon);recon=setTimeout(()=>{const n=hdepth-SHEETS.length;if(n>0){hdepth=SHEETS.length;ignorePop++;try{history.go(-n)}catch(e){ignorePop--}}},30)}
 window.addEventListener('popstate',()=>{if(ignorePop>0){ignorePop--;return}if(hdepth>0)hdepth--;const t=SHEETS[SHEETS.length-1];if(t)t.shut(true)});
 function openSheet(title,body,footer){
-  const veil=h('div',{class:'veil',onclick:e=>{if(e.target===veil)close()}});
+  const veil=h('div',{class:'veil'});
   const entry={shut:null};
   const close=(fromPop)=>{if(SHEETS.indexOf(entry)<0)return;veil.remove();document.removeEventListener('keydown',esc);SHEETS.splice(SHEETS.indexOf(entry),1);if(fromPop!==true)reconcile()};
   entry.shut=close;
