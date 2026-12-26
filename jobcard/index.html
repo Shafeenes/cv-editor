@@ -30,6 +30,7 @@ h1,h2,h3{margin:0;line-height:1.2}
 textarea.inp{min-height:76px;resize:vertical}
 .grid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .grid .full{grid-column:1/-1}
+@media(max-width:520px){.grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}}
 .chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.76rem;font-weight:700;background:var(--info-bg);color:var(--brand);white-space:nowrap}
 .chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.warn{background:var(--warn-bg);color:var(--warn)}.chip.bad{background:var(--bad-bg);color:var(--bad)}
@@ -85,15 +86,27 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sec{margin-top:22px}
 .sec h2{font-size:1rem;margin-bottom:8px}
 /* sheet */
-.veil{position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.veil{position:fixed;inset:0;background:rgba(10,20,35,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 @media (min-width:700px){.veil{align-items:center}}
-.sheet{background:var(--bg);width:100%;max-width:640px;max-height:94vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;overflow:hidden}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:min(100%,76vh);max-height:min(100%,76dvh);display:flex;flex-direction:column;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 @media (min-width:700px){.sheet{border-radius:18px}}
 .sheet header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--line)}
 .sheet header h2{flex:1;font-size:1.05rem}
 .sheet .body{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:16px}
 .sheet footer{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
 .sheet footer .sp{flex:1}
+@media(max-width:600px){
+
+.sheet header{padding:9px 14px}.sheet header h2{font-size:1rem}
+.sheet .body{padding:12px 14px;gap:12px}
+.sheet .grid{gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sheet .inp{min-height:38px;padding:6px 10px}
+.sheet textarea.inp{min-height:56px}
+.sheet .field{gap:2px}.sheet .field>label{font-size:.74rem}
+.sheet footer{padding:8px 14px;gap:6px}
+.sheet footer .btn{min-height:38px;padding:0 12px;font-size:.92rem}
+.sheet .btn.sm{min-height:30px;font-size:.84rem}
+}
 .x{border:0;background:none;font-size:1.4rem;line-height:1;cursor:pointer;width:38px;height:38px;border-radius:8px;color:var(--muted)}
 .lines{display:flex;flex-direction:column;gap:8px}
 .ln{display:grid;grid-template-columns:92px minmax(0,1fr) 62px 86px 34px;gap:6px;align-items:center}
@@ -110,6 +123,37 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;font-size:.92rem}
 .kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* forms v2 */
+.sheet{background:var(--bg);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.sheet header{background:var(--bg);border-bottom:0;padding:14px 16px 6px}
+.sheet header h2{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.sheet header .x{width:34px;height:34px;border-radius:50%;border:0;background:color-mix(in srgb,var(--fg) 8%,var(--bg));font-size:1.2rem;line-height:1;cursor:pointer;color:var(--fg)}
+.sheet .body{padding:8px 14px 14px;gap:10px}
+.sheet .body>*:not(.sum){background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.sheet .body h2,.fs>h3{font-size:.72rem!important;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 8px}
+.fs{display:flex;flex-direction:column;gap:10px}.fs>h3{margin:0}
+.sheet .inp{background:color-mix(in srgb,var(--fg) 5%,var(--card));border:1.5px solid transparent;border-radius:12px;min-height:44px;padding:8px 12px}
+.sheet .inp:focus{background:var(--card);border-color:var(--brand);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+.sheet .field>label{font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.sheet footer{background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));gap:8px}
+.sheet footer .btn{border-radius:12px;min-height:44px}
+.sheet footer .btn.primary{flex:1 1 38%}
+.sheet footer .btn.danger{border-color:transparent;background:var(--bad-bg)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:7px 13px;font-weight:600;font-size:.88rem;cursor:pointer}
+.pills button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.pills button:disabled{opacity:.5;cursor:default}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sum>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center}
+.sum small{display:block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sum b{font-size:1.02rem;font-variant-numeric:tabular-nums}
+.sum .due b{color:var(--bad)}.sum .due.paid b{color:var(--ok)}
+.sheet .row{padding:10px 12px}
+.sheet{max-height:min(100%,88vh);max-height:min(100%,88dvh)}
+.sheet footer .btn:not(.primary){min-height:40px;padding:0 11px;font-size:.86rem}
+.sheet footer .btn.primary{flex:1 1 30%}
+.sheet .ln .inp{padding:6px 8px;min-height:40px}
 </style>
 </head><body><div id="root"></div>
 <div id="sheets"></div>
@@ -216,27 +260,40 @@ function logoField(cur){
   draw();
   return{get:()=>val,el:h('div',{class:'field full'},h('label',null,'Company logo (shown in the app and on PDFs)'),h('div',{style:'display:flex;gap:10px;align-items:center;flex-wrap:wrap'},prev,h('button',{type:'button',class:'btn sm',onclick:()=>fi.click()},'Choose logo'),h('button',{type:'button',class:'btn sm',onclick:()=>{val='';draw()}},'Remove')),fi)};
 }
+
+function pills(opts,val,a){a=a||{};let v=val==null?'':val,dis=!!a.disabled;const el=h('div',{class:'pills',role:'group'});
+  const draw=()=>el.replaceChildren(...opts.map(o=>{const[k,l]=Array.isArray(o)?o:[o,o];return h('button',{type:'button',disabled:dis,'aria-pressed':String(k===v),onclick:()=>{v=k;draw();a.onchange&&a.onchange(k)}},l)}));
+  Object.defineProperty(el,'value',{get:()=>v,set:x=>{v=x;draw()}});Object.defineProperty(el,'disabled',{get:()=>dis,set:x=>{dis=!!x;draw()}});draw();return el}
+const sect=(title,kids)=>h('section',{class:'fs'},title&&h('h3',null,title),...[].concat(kids).filter(Boolean));
 /* ============ Sheets ============ */
+const SHEETS=[];let hdepth=0,ignorePop=0,recon=0;
+function reconcile(){clearTimeout(recon);recon=setTimeout(()=>{const n=hdepth-SHEETS.length;if(n>0){hdepth=SHEETS.length;ignorePop++;try{history.go(-n)}catch(e){ignorePop--}}},30)}
+window.addEventListener('popstate',()=>{if(ignorePop>0){ignorePop--;return}if(hdepth>0)hdepth--;const t=SHEETS[SHEETS.length-1];if(t)t.shut(true)});
 function openSheet(title,body,footer){
   const veil=h('div',{class:'veil',onclick:e=>{if(e.target===veil)close()}});
-  const close=()=>{veil.remove();document.removeEventListener('keydown',esc)};
+  const entry={shut:null};
+  const close=(fromPop)=>{if(SHEETS.indexOf(entry)<0)return;veil.remove();document.removeEventListener('keydown',esc);SHEETS.splice(SHEETS.indexOf(entry),1);if(fromPop!==true)reconcile()};
+  entry.shut=close;
   const esc=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);
-  veil.append(h('div',{class:'sheet',role:'dialog','aria-modal':'true','aria-label':title},h('header',null,h('h2',null,title),h('button',{class:'x',onclick:close,'aria-label':'Close'},'×')),h('div',{class:'body'},body),footer&&h('footer',null,footer)));
+  veil.append(h('div',{class:'sheet',role:'dialog','aria-modal':'true','aria-label':title},h('header',null,h('h2',null,title),h('button',{class:'x',onclick:()=>close(),'aria-label':'Close'},'×')),h('div',{class:'body'},body),footer&&h('footer',null,footer)));
   $('#sheets').append(veil);
+  SHEETS.push(entry);try{history.pushState({sh:1},'');hdepth++}catch(e){}
   const first=veil.querySelector('input,select,textarea');if(first&&matchMedia('(min-width:700px)').matches)first.focus();
-  return{close,veil};
+  return{close:()=>close(),veil};
 }
 function delBtn(label,fn,sh){
   let armed=false;const b=h('button',{class:'btn danger',onclick:safe(async()=>{if(!armed){armed=true;b.textContent='Tap again to delete';setTimeout(()=>{armed=false;b.textContent=label},3500);return}await fn();sh.close();toast('Deleted')})},label);return b;
 }
 /* ============ State ============ */
-const S={user:null,profile:null,company:null,branches:[],customers:[],vehicles:[],jobs:[],invoices:[],route:'home',branchId:'',q:'',filter:'all',unsubs:[],};
+const S={user:null,profile:null,company:null,branches:[],customers:[],vehicles:[],models:[],jobs:[],invoices:[],route:'home',branchId:'',q:'',filter:'all',unsubs:[],};
 const isOwner=()=>S.profile&&S.profile.role==='owner';
 const canDelete=()=>S.profile&&S.profile.role!=='staff';
 const custOf=id=>byId(S.customers,id),vehOf=id=>byId(S.vehicles,id),brOf=id=>byId(S.branches,id);
 const inScope=r=>!S.branchId||r.branchId===S.branchId;
 const STATUS=['Open','In progress','Waiting for parts','Ready','Delivered','Cancelled'];
 const sChip=s=>({Open:'',  'In progress':'', 'Waiting for parts':'warn',Ready:'ok',Delivered:'ok',Cancelled:'bad',Paid:'ok',Partial:'warn',Unpaid:'bad'}[s]||'');
+const rangeLabel=m=>m.from+'-'+(m.to||'present');
+const normPlate=p=>String(p||'').replace(/\s+/g,'').toUpperCase();
 const vLabel=v=>v?[v.plate,[v.make,v.model,v.year].filter(Boolean).join(' ')].filter(Boolean).join(' · '):'';
 function totals(lines,discount,taxRate){const sub=(lines||[]).reduce((a,l)=>a+num(l.qty)*num(l.price),0);const disc=Math.min(num(discount),sub);const tax=(sub-disc)*num(taxRate)/100;return{sub,disc,tax,total:sub-disc+tax}}
 const paidOf=i=>(i.payments||[]).reduce((a,p)=>a+num(p.amount),0);
@@ -273,10 +330,11 @@ function startWatch(){
   on(DB.watchCol(cid,'branches','',a=>{S.branches=a.sort((x,y)=>x.name.localeCompare(y.name));if(S.company){renderChrome();tick()}}));
   on(DB.watchCol(cid,'customers','',a=>{S.customers=a.sort((x,y)=>x.name.localeCompare(y.name));tick()}));
   on(DB.watchCol(cid,'vehicles','',a=>{S.vehicles=a;tick()}));
+  on(DB.watchCol(cid,'vehicleModels','',a=>{S.models=a;tick()}));
   on(DB.watchCol(cid,'jobs',b,a=>{S.jobs=a.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0));tick()}));
   on(DB.watchCol(cid,'invoices',b,a=>{S.invoices=a.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0));tick()}));
 }
-function stopWatch(){S.unsubs.forEach(u=>{try{u()}catch(e){}});S.unsubs=[];S.company=null;S.branches=[];S.customers=[];S.vehicles=[];S.jobs=[];S.invoices=[]}
+function stopWatch(){S.unsubs.forEach(u=>{try{u()}catch(e){}});S.unsubs=[];S.company=null;S.branches=[];S.customers=[];S.vehicles=[];S.models=[];S.jobs=[];S.invoices=[]}
 
 function showAuth(){
   const root=$('#root');
@@ -294,7 +352,7 @@ function showAuth(){
   root.replaceChildren(h('div',{class:'auth'},h('div',{class:'card'},
     h('div',{class:'brandrow'},h('div',{class:'logo'},'W'),h('div',null,h('h1',{style:'font-size:1.2rem'},'Workshop manager'),h('div',{class:'muted small'},'Sign in to your company'))),
     form,
-    DB.demo&&typeof ADMMOD!=='undefined'&&h('div',{class:'demo'},'Demo mode: data stays only in this browser. Accounts are made in the admin portal.',h('br'),'')
+    
   )));
 }
 function showBlocked(title,msg){
@@ -316,7 +374,7 @@ function renderChrome(){
   top.replaceWith(h('div',{id:'top',class:'top'},h('div',{class:'logo'},S.company.logo?h('img',{src:S.company.logo,alt:''}):'W'),h('div',{class:'co'},S.company.name,h('div',{class:'small',style:'font-weight:500;opacity:.8'},isOwner()?(S.branchId?(brOf(S.branchId)||{}).name:'All branches'):(my?my.name:''))),bsel,h('button',{class:'who',onclick:accountSheet,'aria-label':'Account'},(S.profile.name||'?').slice(0,1).toUpperCase())));
   nav.replaceChildren(...Object.entries(ROUTES).map(([r,l])=>{const b=h('button',{'aria-current':S.route===r?'page':null,onclick:()=>go(r)},h('span',{html:''}),l);const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 24 24');sv.innerHTML=ICON[r];b.replaceChild(sv,b.firstChild);return b}));
 }
-function go(r){S.route=r;S.q='';S.filter='all';try{history.replaceState(null,'','#'+r)}catch(e){}window.scrollTo(0,0);renderChrome();renderPage()}
+function go(r){S.route=r;S.q='';S.filter='all';try{if(location.hash.slice(1)!==r)history.pushState(null,'','#'+r)}catch(e){}window.scrollTo(0,0);renderChrome();renderPage()}
 function renderPage(){
   const p=$('#page');if(!p||!S.company)return;
   const fn={home:pgHome,jobs:pgJobs,invoices:pgInvoices,customers:pgCustomers,vehicles:pgVehicles,settings:pgSettings}[S.route]||pgHome;
@@ -357,58 +415,109 @@ function pgJobs(){
 function pgInvoices(){
   const f=S.filter;
   const list=S.invoices.filter(inScope).filter(i=>f==='all'||invStatus(i)===f).filter(i=>{const c=custOf(i.customerId),v=vehOf(i.vehicleId);return match(S.q,i.number,c&&c.name,v&&v.plate)});
-  return[head('Invoices',h('button',{class:'btn primary',onclick:()=>invoiceSheet()},'+ New')),searchBox('Search number, customer or plate'),
+  return[head('Invoices'),searchBox('Search number, customer or plate'),
     h('div',{class:'seg'},[['all','All'],['Unpaid','Unpaid'],['Partial','Partly paid'],['Paid','Paid']].map(([v,l])=>h('button',{'aria-pressed':f===v,onclick:()=>{S.filter=v;renderPage()}},l))),
     list.length?h('div',{class:'list'},list.map(i=>{const c=custOf(i.customerId),t=totals(i.lines,i.discount,i.taxRate).total,st=invStatus(i);return h('button',{class:'row',onclick:()=>invoiceSheet(i)},
       h('div',{class:'t'},h('b',null,i.number+' · '+(c?c.name:'Unknown customer')),h('span',{class:'muted small'},vLabel(vehOf(i.vehicleId))||'No vehicle'),h('span',{class:'muted small'},fmtDate(i.date))),
-      h('div',{class:'end'},h('span',{class:'chip '+sChip(st)},st),h('span',{class:'num small'},money(t))))})):h('div',{class:'card empty'},'No invoices yet.')];
+      h('div',{class:'end'},h('span',{class:'chip '+sChip(st)},st),h('span',{class:'num small'},money(t))))})):h('div',{class:'card empty'},'No invoices yet. Open a job card and tap Make invoice.')];
 }
 function pgCustomers(){
-  const list=S.customers.filter(c=>match(S.q,c.name,c.phone,c.email,S.vehicles.filter(v=>v.customerId===c.id).map(v=>v.plate).join(' ')));
+  const list=S.customers.filter(c=>match(S.q,c.name,c.phone,c.email,c.qid,S.vehicles.filter(v=>v.customerId===c.id).map(v=>v.plate).join(' ')));
   return[head('Customers',h('button',{class:'btn primary',onclick:()=>customerSheet()},'+ New')),searchBox('Search name, phone or plate'),
-    list.length?h('div',{class:'list'},list.map(c=>{const n=S.vehicles.filter(v=>v.customerId===c.id).length;return h('button',{class:'row',onclick:()=>customerSheet(c)},h('div',{class:'t'},h('b',null,c.name),h('span',{class:'muted small'},c.phone||c.email||'No contact')),h('div',{class:'end'},h('span',{class:'chip'},n+(n===1?' vehicle':' vehicles'))))})):h('div',{class:'card empty'},'No customers yet.')];
+    list.length?h('div',{class:'list'},list.map(c=>{const n=S.vehicles.filter(v=>v.customerId===c.id).length;return h('button',{class:'row',onclick:()=>customerSheet(c)},h('div',{class:'t'},h('b',null,c.name),h('span',{class:'muted small'},c.phone||c.email||c.qid||'No contact')),h('div',{class:'end'},h('span',{class:'chip'},n+(n===1?' vehicle':' vehicles'))))})):h('div',{class:'card empty'},'No customers yet.')];
 }
 function pgVehicles(){
+  const tab=S.filter==='models'?'models':'vehicles';
+  const tabs=h('div',{class:'seg'},[['vehicles','Customer vehicles'],['models','Models']].map(([v,l])=>h('button',{'aria-pressed':tab===v,onclick:()=>{S.filter=v;S.q='';renderPage()}},l)));
+  if(tab==='models'){
+    const list=S.models.filter(m=>match(S.q,m.make,m.model,rangeLabel(m))).sort((x,y)=>(x.make+x.model).localeCompare(y.make+y.model)||x.from-y.from);
+    return[head('Vehicle models',h('button',{class:'btn primary',onclick:()=>modelSheet()},'+ Add model')),tabs,searchBox('Search make or model'),
+      h('p',{class:'muted small',style:'margin:0 0 12px'},'Add each make, model and year range once. When you add a customer vehicle you pick from this list.'),
+      list.length?h('div',{class:'list'},list.map(m=>{const n=S.vehicles.filter(v=>v.modelId===m.id).length;return h('button',{class:'row',onclick:()=>modelSheet(m)},h('div',{class:'t'},h('b',null,m.make+' '+m.model),h('span',{class:'muted small'},rangeLabel(m))),h('span',{class:'chip'},n+(n===1?' vehicle':' vehicles')))})):h('div',{class:'card empty'},'No models yet. Tap Add model, for example Nissan Sunny 1960 to 2017.')];
+  }
   const list=S.vehicles.filter(v=>{const c=custOf(v.customerId);return match(S.q,v.plate,v.make,v.model,v.vin,c&&c.name)}).sort((a,b)=>(a.plate||'').localeCompare(b.plate||''));
-  return[head('Vehicles',h('button',{class:'btn primary',onclick:()=>vehicleSheet()},'+ New')),searchBox('Search plate, make, model or owner'),
-    list.length?h('div',{class:'list'},list.map(v=>{const c=custOf(v.customerId);return h('button',{class:'row',onclick:()=>vehicleSheet(v)},h('div',{class:'t'},h('b',null,v.plate||'No plate'),h('span',{class:'muted small'},[v.make,v.model,v.year].filter(Boolean).join(' '))),h('div',{class:'end'},h('span',{class:'small'},c?c.name:'No owner')))})):h('div',{class:'card empty'},'No vehicles yet.')];
+  return[head('Vehicles',h('button',{class:'btn primary',onclick:()=>vehicleSheet()},'+ New')),tabs,searchBox('Search plate, make, model or owner'),
+    list.length?h('div',{class:'list'},list.map(v=>{const c=custOf(v.customerId);return h('button',{class:'row',onclick:()=>vehicleSheet(v)},h('div',{class:'t'},h('b',null,v.plate||'No plate'),h('span',{class:'muted small'},[v.make,v.model,v.year].filter(Boolean).join(' '))),h('div',{class:'end'},h('span',{class:'small'},c?c.name:'No owner')))})):h('div',{class:'card empty'},'No vehicles yet. Add a customer, then add their vehicle.')];
 }
 const roleLabel=r=>({owner:'Company admin',manager:'Manager',staff:'Staff'}[r]||r);
 function pgSettings(){
   const out=[head('Settings')];
   const c=S.company;
+  const sec=(t,sub,...kids)=>h('section',{class:'card',style:'padding:16px;margin-bottom:12px'},h('h2',{style:'font-size:1rem;margin-bottom:'+(sub?'2px':'10px')},t),sub&&h('p',{class:'muted small',style:'margin:0 0 10px'},sub),...kids);
+  out.push(sec('Your account',null,h('dl',{class:'kv'},h('dt',null,'Signed in'),h('dd',null,S.user.email),h('dt',null,'Role'),h('dd',null,roleLabel(S.profile.role)),h('dt',null,'Company'),h('dd',null,c.name),h('dt',null,isOwner()?'Branches':'Branch'),h('dd',null,isOwner()?(S.branches.map(b=>b.name).join(', ')||'-'):((brOf(S.profile.branchId)||{}).name||'-'))),h('p',{class:'muted small',style:'margin:10px 0 0'},'Branches and logins are managed by your administrator.')));
   if(isOwner()){
     const f={name:inp(c.name),cur:inp(c.currency,{maxlength:3}),tax:inp(c.taxRate,{type:'number',inputmode:'decimal',min:0}),tno:inp(c.taxNo),ph:inp(c.phone,{type:'tel'}),em:inp(c.email,{type:'email'}),ad:area(c.address),ft:inp(c.footer),lg:logoField(c.logo)};
-    out.push(h('div',{class:'card',style:'padding:16px'},h('h2',{style:'margin-bottom:4px'},'Company details'),h('p',{class:'muted small',style:'margin:0 0 12px'},'These appear on your invoices and job cards.'),h('div',{class:'grid'},field('Company name',f.name),field('Currency code',f.cur),field('Default tax %',f.tax),field('Tax / VAT number',f.tno),field('Phone',f.ph),field('Email',f.em),field('Address',f.ad,'full'),field('Invoice footer note',f.ft,'full'),f.lg.el),
-      h('div',{style:'margin-top:12px'},h('button',{class:'btn primary',onclick:safe(async()=>{if(!f.name.value.trim())throw new Error('Company name is required.');await DB.putCompany(S.profile.companyId,{name:f.name.value.trim(),currency:(f.cur.value.trim()||'QAR').toUpperCase(),taxRate:num(f.tax.value),taxNo:f.tno.value.trim(),phone:f.ph.value.trim(),email:f.em.value.trim(),address:f.ad.value.trim(),footer:f.ft.value.trim(),logo:f.lg.get()});toast('Saved')})},'Save details'))));
+    out.push(sec('Company','Shown on your invoices and job cards.',f.lg.el,h('div',{class:'grid g2',style:'margin-top:12px'},field('Company name',f.name,'full'),field('Phone',f.ph,'full'),field('Email',f.em,'full'),field('Address',f.ad,'full'))));
+    out.push(sec('Invoice settings',null,h('div',{class:'grid g2'},field('Currency code',f.cur),field('Default tax %',f.tax),field('Tax / VAT number',f.tno,'full'),field('Invoice footer note',f.ft,'full'))));
+    out.push(h('button',{class:'btn primary',style:'width:100%;margin-bottom:12px',onclick:safe(async()=>{if(!f.name.value.trim())throw new Error('Company name is required.');await DB.putCompany(S.profile.companyId,{name:f.name.value.trim(),currency:(f.cur.value.trim()||'QAR').toUpperCase(),taxRate:num(f.tax.value),taxNo:f.tno.value.trim(),phone:f.ph.value.trim(),email:f.em.value.trim(),address:f.ad.value.trim(),footer:f.ft.value.trim(),logo:f.lg.get()});toast('Saved')})},'Save settings'));
   }
-  out.push(h('div',{class:'card',style:'padding:16px;margin-top:16px'},h('dl',{class:'kv'},h('dt',null,'Signed in'),h('dd',null,S.user.email),h('dt',null,'Role'),h('dd',null,roleLabel(S.profile.role)),h('dt',null,'Company'),h('dd',null,c.name),h('dt',null,isOwner()?'Branches':'Branch'),h('dd',null,isOwner()?(S.branches.map(b=>b.name).join(', ')||'-'):((brOf(S.profile.branchId)||{}).name||'-'))),h('p',{class:'muted small',style:'margin:12px 0 0'},'Branches and logins are managed by your administrator.')));
-  out.push(h('div',{class:'sec'},h('button',{class:'btn',onclick:()=>DB.auth.signOut()},'Sign out')));
+  out.push(h('button',{class:'btn',style:'width:100%',onclick:()=>DB.auth.signOut()},'Sign out'));
   return out;
 }
 
 function accountSheet(){
   const th=select([['','Match my device'],['light','Light'],['dark','Dark']],document.documentElement.getAttribute('data-theme')||'',{onchange:e=>{const v=e.target.value;if(v)document.documentElement.setAttribute('data-theme',v);else document.documentElement.removeAttribute('data-theme')}});
-  const sh=openSheet('Account',h('div',{class:'stack'},h('dl',{class:'kv'},h('dt',null,'Name'),h('dd',null,S.profile.name),h('dt',null,'Email'),h('dd',null,S.user.email),h('dt',null,'Role'),h('dd',null,roleLabel(S.profile.role)),h('dt',null,'Company'),h('dd',null,S.company.name)),field('Colour theme',th),DB.demo&&typeof ADMMOD!=='undefined'&&h('div',{class:'demo',style:'margin:0'},'Demo mode: your data is kept only in this browser.')),[h('button',{class:'btn',onclick:()=>{sh.close();DB.auth.signOut()}},'Sign out')]);
+  const sh=openSheet('Account',h('div',{class:'stack'},h('dl',{class:'kv'},h('dt',null,'Name'),h('dd',null,S.profile.name),h('dt',null,'Email'),h('dd',null,S.user.email),h('dt',null,'Role'),h('dd',null,roleLabel(S.profile.role)),h('dt',null,'Company'),h('dd',null,S.company.name)),field('Colour theme',th)),[h('button',{class:'btn',onclick:()=>{sh.close();DB.auth.signOut()}},'Sign out')]);
 }
 function customerSheet(c,done){
-  const f={n:inp(c&&c.name),p:inp(c&&c.phone,{type:'tel',inputmode:'tel'}),e:inp(c&&c.email,{type:'email'}),a:area(c&&c.address),no:area(c&&c.notes)};
-  const body=[h('div',{class:'grid'},field('Name',f.n,'full'),field('Phone',f.p),field('Email',f.e),field('Address',f.a,'full'),field('Notes',f.no,'full'))];
+  const f={n:inp(c&&c.name),p:inp(c&&c.phone,{type:'tel',inputmode:'tel'}),e:inp(c&&c.email,{type:'email'}),q:inp(c&&c.qid),a:area(c&&c.address),no:area(c&&c.notes)};
+  const body=[sect('Contact',h('div',{class:'grid'},field('Name',f.n,'full'),field('Phone',f.p),field('Email',f.e),field('QID no.',f.q),field('Address',f.a),field('Notes',f.no,'full')))];
   if(c){
     const vs=S.vehicles.filter(v=>v.customerId===c.id),js=S.jobs.filter(j=>j.customerId===c.id).slice(0,8);
     body.push(h('div',null,h('div',{class:'pagehead',style:'margin-bottom:8px'},h('h2',{style:'flex:1;font-size:1rem'},'Vehicles'),h('button',{class:'btn sm',onclick:()=>{sh.close();vehicleSheet(null,c.id)}},'+ Add vehicle')),vs.length?h('div',{class:'list'},vs.map(v=>h('button',{class:'row',onclick:()=>{sh.close();vehicleSheet(v)}},h('div',{class:'t'},h('b',null,v.plate||'No plate'),h('span',{class:'muted small'},[v.make,v.model,v.year].filter(Boolean).join(' '))),h('button',{class:'btn sm',onclick:e=>{e.stopPropagation();sh.close();jobSheet(null,{customerId:c.id,vehicleId:v.id})}},'Job card')))):h('p',{class:'muted small',style:'margin:0'},'No vehicles yet.')));
     body.push(h('div',null,h('h2',{style:'font-size:1rem;margin-bottom:8px'},'Recent jobs'),js.length?h('div',{class:'list'},js.map(j=>h('button',{class:'row',onclick:()=>{sh.close();jobSheet(j)}},h('div',{class:'t'},h('b',null,j.number),h('span',{class:'muted small'},fmtDate(j.date)+' · '+vLabel(vehOf(j.vehicleId)))),h('span',{class:'chip '+sChip(j.status)},j.status)))):h('p',{class:'muted small',style:'margin:0'},'No jobs yet.')));
   }
   const sh=openSheet(c?'Customer':'New customer',body,[
-    h('button',{class:'btn primary',onclick:safe(async()=>{if(!f.n.value.trim())throw new Error('Customer name is required.');const o=Object.assign({},c,{id:c?c.id:newId(),name:f.n.value.trim(),phone:f.p.value.trim(),email:f.e.value.trim(),address:f.a.value.trim(),notes:f.no.value.trim(),createdAt:c?c.createdAt:Date.now()});await DB.put(S.profile.companyId,'customers',o);sh.close();toast('Saved');if(done)done(o)})},'Save'),
-    !c&&h('button',{class:'btn',onclick:safe(async()=>{if(!f.n.value.trim())throw new Error('Customer name is required.');const o={id:newId(),name:f.n.value.trim(),phone:f.p.value.trim(),email:f.e.value.trim(),address:f.a.value.trim(),notes:f.no.value.trim(),createdAt:Date.now()};await DB.put(S.profile.companyId,'customers',o);sh.close();if(done)done(o);else vehicleSheet(null,o.id)})},'Save and add vehicle'),
+    h('button',{class:'btn primary',onclick:safe(async()=>{if(!f.n.value.trim())throw new Error('Customer name is required.');const o=Object.assign({},c,{id:c?c.id:newId(),name:f.n.value.trim(),phone:f.p.value.trim(),email:f.e.value.trim(),qid:f.q.value.trim(),address:f.a.value.trim(),notes:f.no.value.trim(),createdAt:c?c.createdAt:Date.now()});await DB.put(S.profile.companyId,'customers',o);sh.close();toast('Saved');if(done)done(o)})},'Save'),
+    !c&&h('button',{class:'btn',onclick:safe(async()=>{if(!f.n.value.trim())throw new Error('Customer name is required.');const o={id:newId(),name:f.n.value.trim(),phone:f.p.value.trim(),email:f.e.value.trim(),qid:f.q.value.trim(),address:f.a.value.trim(),notes:f.no.value.trim(),createdAt:Date.now()};await DB.put(S.profile.companyId,'customers',o);sh.close();if(done)done(o);else vehicleSheet(null,o.id)})},'Save and add vehicle'),
     c&&canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(S.vehicles.some(v=>v.customerId===c.id)||S.jobs.some(j=>j.customerId===c.id))throw new Error('Remove this customer\'s vehicles and jobs first.');await DB.del(S.profile.companyId,'customers',c.id)},{close:()=>sh.close()})]]);
 }
+function modelSheet(m,done){
+  const f={mk:inp(m&&m.make,{list:'wm-makes',autocomplete:'off'}),md:inp(m&&m.model),fr:inp(m&&m.from,{type:'number',inputmode:'numeric',min:1900,max:2100}),to:inp(m&&m.to,{type:'number',inputmode:'numeric',min:1900,max:2100,placeholder:'Blank = still made'})};
+  const dl=h('datalist',{id:'wm-makes'},[...new Set(S.models.map(x=>x.make))].sort().map(x=>h('option',{value:x})));
+  const sh=openSheet(m?'Edit model':'Add vehicle model',sect(null,h('div',{class:'grid'},field('Make',f.mk),field('Model',f.md),field('Year from',f.fr),field('Year to',f.to),dl,h('p',{class:'muted small full',style:'margin:0'},'Example: Nissan, Sunny, 1960 to 2017. Add one line for each year range you work on.'))),[
+    h('button',{class:'btn primary',onclick:safe(async()=>{
+      const mk=f.mk.value.trim(),md=f.md.value.trim(),fr=parseInt(f.fr.value,10),to=f.to.value.trim()?parseInt(f.to.value,10):0;
+      if(!mk||!md)throw new Error('Type the make and the model.');
+      if(!fr||fr<1900||fr>2100)throw new Error('Type the first year, for example 1960.');
+      if(to&&(to<fr||to>2100))throw new Error('The last year must be after the first year.');
+      const dup=S.models.find(x=>x.id!==(m&&m.id)&&x.make.toLowerCase()===mk.toLowerCase()&&x.model.toLowerCase()===md.toLowerCase()&&x.from===fr&&(x.to||0)===to);
+      if(dup)throw new Error('This make, model and year range already exists.');
+      const o=Object.assign({},m,{id:m?m.id:newId(),make:mk,model:md,from:fr,to:to});
+      await DB.put(S.profile.companyId,'vehicleModels',o);
+      if(m)await Promise.all(S.vehicles.filter(v=>v.modelId===o.id).map(v=>DB.put(S.profile.companyId,'vehicles',Object.assign({},v,{make:mk,model:md}))));
+      sh.close();toast('Saved');if(done)done(o)})},'Save'),
+    m&&canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(S.vehicles.some(v=>v.modelId===m.id))throw new Error('Vehicles use this model, so it cannot be deleted.');await DB.del(S.profile.companyId,'vehicleModels',m.id)},{close:()=>sh.close()})]]);
+}
 function vehicleSheet(v,customerId,done){
-  const f={c:select([['','Choose owner…'],...S.customers.map(c=>[c.id,c.name+(c.phone?' · '+c.phone:'')])],v?v.customerId:(customerId||'')),pl:inp(v&&v.plate,{autocapitalize:'characters'}),mk:inp(v&&v.make),md:inp(v&&v.model),yr:inp(v&&v.year,{type:'number',inputmode:'numeric',min:1950,max:2100}),co:inp(v&&v.color),vin:inp(v&&v.vin,{autocapitalize:'characters'}),od:inp(v&&v.odometer,{type:'number',inputmode:'numeric',min:0}),no:area(v&&v.notes)};
+  const cur=v&&v.modelId?byId(S.models,v.modelId):null;
+  const f={c:select([['','Choose owner…'],...S.customers.map(c=>[c.id,c.name+(c.phone?' · '+c.phone:'')])],v?v.customerId:(customerId||'')),pl:inp(v&&v.plate,{autocapitalize:'characters',autocomplete:'off'}),co:inp(v&&v.color),vin:inp(v&&v.vin,{autocapitalize:'characters',autocomplete:'off'}),mk:select([],''),md:select([],''),yr:select([],'')};
+  const legacy=v&&!cur&&(v.make||v.model||v.year)?[v.make,v.model,v.year].filter(Boolean).join(' '):'';
+  const makes=()=>[...new Set(S.models.map(m=>m.make))].sort((a,b)=>a.localeCompare(b));
+  const fillMake=sel=>{f.mk.replaceChildren(h('option',{value:''},S.models.length?'Choose make…':'No models yet. Add a model below.'),...makes().map(x=>h('option',{value:x},x)));f.mk.value=sel||''};
+  const fillModel=sel=>{const ms=[...new Set(S.models.filter(m=>m.make===f.mk.value).map(m=>m.model))].sort();f.md.replaceChildren(h('option',{value:''},f.mk.value?'Choose model…':'Choose a make first'),...ms.map(x=>h('option',{value:x},x)));f.md.value=sel||''};
+  const yearsOf=()=>{const ys=new Set();S.models.filter(m=>m.make===f.mk.value&&m.model===f.md.value).forEach(m=>{for(let y=m.from;y<=(m.to||new Date().getFullYear()+1);y++)ys.add(y)});return[...ys].sort((a,b)=>b-a)};
+  const fillYear=sel=>{f.yr.replaceChildren(h('option',{value:''},f.md.value?'Choose year…':'Choose a model first'),...(f.md.value?yearsOf():[]).map(y=>h('option',{value:String(y)},String(y))));f.yr.value=sel||''};
+  fillMake(cur&&cur.make);fillModel(cur&&cur.model);fillYear(cur&&/^\d{4}$/.test(String(v.year))?String(v.year):'');
+  f.mk.onchange=()=>{fillModel('');fillYear('')};f.md.onchange=()=>fillYear('');
+  const refill=()=>{const mk=f.mk.value,md=f.md.value,yr=f.yr.value;fillMake(mk);fillModel(md);fillYear(yr)};
   const newCust=h('button',{type:'button',class:'btn sm',onclick:()=>customerSheet(null,c=>{f.c.append(h('option',{value:c.id},c.name));f.c.value=c.id})},'+ New customer');
-  const sh=openSheet(v?'Vehicle':'New vehicle',h('div',{class:'grid'},h('div',{class:'full'},field('Owner',f.c),h('div',{style:'margin-top:6px'},newCust)),field('Plate number',f.pl),field('Make',f.mk),field('Model',f.md),field('Year',f.yr),field('Colour',f.co),field('Chassis / VIN',f.vin),field('Odometer (km)',f.od),field('Notes',f.no,'full')),[
-    h('button',{class:'btn primary',onclick:safe(async()=>{if(!f.c.value)throw new Error('Choose the owner first.');if(!f.pl.value.trim()&&!f.vin.value.trim())throw new Error('Enter a plate number or VIN.');const o=Object.assign({},v,{id:v?v.id:newId(),customerId:f.c.value,plate:f.pl.value.trim().toUpperCase(),make:f.mk.value.trim(),model:f.md.value.trim(),year:f.yr.value.trim(),color:f.co.value.trim(),vin:f.vin.value.trim().toUpperCase(),odometer:f.od.value.trim(),notes:f.no.value.trim()});await DB.put(S.profile.companyId,'vehicles',o);sh.close();toast('Saved');if(done)done(o)})},'Save'),
+  const newModel=h('button',{type:'button',class:'btn sm',onclick:()=>modelSheet(null,m=>{fillMake(m.make);fillModel(m.model);fillYear('')})},'+ Add model');
+  const sh=openSheet(v?'Vehicle':'New vehicle',[
+    sect('Owner',[field('Owner',f.c),h('div',null,newCust)]),
+    sect('Vehicle',[h('div',{class:'grid'},field('Plate number',f.pl),field('Colour',f.co),field('Make',f.mk),field('Model',f.md),field('Year',f.yr),field('Chassis / VIN',f.vin)),h('div',null,newModel),legacy&&h('p',{class:'muted small',style:'margin:0'},'Saved earlier as: '+legacy+'. Choose from the list to replace it.')])],[
+    h('button',{class:'btn primary',onclick:safe(async()=>{
+      if(!f.c.value)throw new Error('Choose the owner first.');
+      const plate=f.pl.value.trim().toUpperCase();
+      if(!plate)throw new Error('Type the plate number.');
+      const clash=S.vehicles.find(x=>x.id!==(v&&v.id)&&normPlate(x.plate)===normPlate(plate));
+      if(clash){const oc=custOf(clash.customerId);throw new Error('This plate number already exists'+(oc?' for '+oc.name:'')+'.')}
+      let extra={};
+      if(f.mk.value){if(!f.md.value)throw new Error('Choose the model.');if(!f.yr.value)throw new Error('Choose the year.');const y=parseInt(f.yr.value,10);const m=S.models.find(x=>x.make===f.mk.value&&x.model===f.md.value&&y>=x.from&&y<=(x.to||9999));extra={modelId:m.id,make:m.make,model:m.model,year:String(y)}}
+      else if(!legacy)extra={modelId:'',make:'',model:'',year:''};
+      const o=Object.assign({},v,{id:v?v.id:newId(),customerId:f.c.value,plate,color:f.co.value.trim(),vin:f.vin.value.trim().toUpperCase()},extra);
+      delete o.notes;
+      await DB.put(S.profile.companyId,'vehicles',o);sh.close();toast('Saved');if(done)done(o)})},'Save'),
     v&&h('button',{class:'btn',onclick:()=>{sh.close();jobSheet(null,{customerId:v.customerId,vehicleId:v.id})}},'New job card'),
     v&&canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(S.jobs.some(j=>j.vehicleId===v.id))throw new Error('This vehicle has job cards, so it cannot be deleted.');await DB.del(S.profile.companyId,'vehicles',v.id)},{close:()=>sh.close()})]]);
 }
@@ -416,7 +525,8 @@ function vehicleSheet(v,customerId,done){
 function cvPicker(init){
   const cs=select([['','Choose customer…'],...S.customers.map(c=>[c.id,c.name+(c.phone?' · '+c.phone:'')])],init.customerId||'');
   const vs=select([['','Choose vehicle…']],'');
-  const fill=()=>{vs.replaceChildren(h('option',{value:''},cs.value?'Choose vehicle…':'Choose a customer first'));S.vehicles.filter(v=>v.customerId===cs.value).forEach(v=>vs.append(h('option',{value:v.id},vLabel(v))));vs.value=(init.vehicleId&&S.vehicles.some(v=>v.id===init.vehicleId&&v.customerId===cs.value))?init.vehicleId:''};
+  const fill0=()=>{vs.replaceChildren(h('option',{value:''},cs.value?'Choose vehicle…':'Choose a customer first'));S.vehicles.filter(v=>v.customerId===cs.value).forEach(v=>vs.append(h('option',{value:v.id},vLabel(v))));vs.value=(init.vehicleId&&S.vehicles.some(v=>v.id===init.vehicleId&&v.customerId===cs.value))?init.vehicleId:''};
+  const fill=()=>{fill0();const m=S.vehicles.filter(v=>v.customerId===cs.value);if(!vs.value&&m.length===1)vs.value=m[0].id};
   cs.onchange=()=>{init.vehicleId='';fill()};fill();
   const nc=h('button',{type:'button',class:'btn sm',onclick:()=>customerSheet(null,c=>{cs.append(h('option',{value:c.id},c.name));cs.value=c.id;init.vehicleId='';fill();nv.click()})},'+ New customer');
   const nv=h('button',{type:'button',class:'btn sm',onclick:()=>{if(!cs.value){toast('Choose a customer first');return}vehicleSheet(null,cs.value,v=>{fill();vs.value=v.id})}},'+ New vehicle');
@@ -439,57 +549,75 @@ function branchForNew(){
   if(!isOwner())return S.profile.branchId;
   return S.branchId||(S.branches[0]&&S.branches[0].id);
 }
+const METHODS=['Cash','Card',['Bank transfer','Bank'],'Cheque','Other'];
 function jobSheet(j,pre){
-  if(!S.branches.length){toast('Add a branch in Settings first');return}
+  if(!S.branches.length){toast('Your administrator needs to add a branch first');return}
   const init=Object.assign({customerId:'',vehicleId:''},j||pre||{});
   const pk=cvPicker(init);
-  const f={st:select(STATUS,j?j.status:'Open'),dt:inp(j?j.date:today(),{type:'date'}),od:inp(j&&j.odometerIn,{type:'number',inputmode:'numeric',min:0}),te:inp(j&&j.technician),co:area(j&&j.complaint),no:area(j&&j.notes),br:select(S.branches.map(b=>[b.id,b.name]),j?j.branchId:branchForNew(),{disabled:!isOwner()||!!j})};
+  const hasInv=!!(j&&j.invoiceId&&byId(S.invoices,j.invoiceId));
+  const adv=(j&&j.advance)||{};
+  const f={st:pills(STATUS,j?j.status:'Open'),dt:inp(j?j.date:today(),{type:'date'}),od:inp(j&&j.odometerIn,{type:'number',inputmode:'numeric',min:0}),te:inp(j&&j.technician),co:area(j&&j.complaint),no:area(j&&j.notes),br:select(S.branches.map(b=>[b.id,b.name]),j?j.branchId:branchForNew(),{disabled:!isOwner()||!!j}),
+    ad:inp(adv.amount,{type:'number',inputmode:'decimal',min:0,step:'any',placeholder:'0.00',disabled:hasInv}),am:pills(METHODS,adv.method||'Cash',{disabled:hasInv})};
   const tot=h('div',{class:'totals'});
   const le=linesEditor(j?j.lines:[],()=>upd());
   const upd=()=>{const t=totals(le.get(),0,0);tot.replaceChildren(h('div',{class:'gt'},h('span',null,'Estimate'),h('span',{class:'num'},money(t.total))))};upd();
   const build=()=>{if(!pk.cs.value)throw new Error('Choose a customer.');if(!pk.vs.value)throw new Error('Choose a vehicle, or add a new one.');
-    return Object.assign({},j,{id:j?j.id:newId(),branchId:j?j.branchId:f.br.value,customerId:pk.cs.value,vehicleId:pk.vs.value,status:f.st.value,date:f.dt.value||today(),odometerIn:f.od.value.trim(),technician:f.te.value.trim(),complaint:f.co.value.trim(),notes:f.no.value.trim(),lines:le.get(),createdAt:j?j.createdAt:Date.now()})};
+    const o=Object.assign({},j,{id:j?j.id:newId(),branchId:j?j.branchId:f.br.value,customerId:pk.cs.value,vehicleId:pk.vs.value,status:f.st.value,date:f.dt.value||today(),odometerIn:f.od.value.trim(),technician:f.te.value.trim(),complaint:f.co.value.trim(),notes:f.no.value.trim(),lines:le.get(),createdAt:j?j.createdAt:Date.now()});
+    if(!hasInv){const a=num(f.ad.value);o.advance=a>0?{amount:a,method:f.am.value,date:(j&&j.advance&&j.advance.date)||today()}:null}
+    return o};
   const persist=async()=>{const o=build();if(!j){const b=brOf(o.branchId);o.number='JC-'+(b?b.code:'X')+'-'+String(await DB.next(S.profile.companyId,o.branchId,'job')).padStart(4,'0')}await DB.put(S.profile.companyId,'jobs',o);if(o.vehicleId&&num(o.odometerIn)){const v=vehOf(o.vehicleId);if(v&&num(v.odometer)<num(o.odometerIn))DB.put(S.profile.companyId,'vehicles',Object.assign({},v,{odometer:String(o.odometerIn)}))}return o};
-  const ex=j&&j.invoiceId?byId(S.invoices,j.invoiceId):null;
+  const ex=hasInv?byId(S.invoices,j.invoiceId):null;
   const sh=openSheet(j?j.number:'New job card',[
-    pk.el,
-    h('div',{class:'grid'},field('Status',f.st),field('Date',f.dt),field('Odometer in (km)',f.od),field('Technician',f.te),isOwner()&&!j&&S.branches.length>1&&field('Branch',f.br,'full'),field('Customer complaint / work requested',f.co,'full')),
-    h('div',null,h('h2',{style:'font-size:1rem;margin-bottom:8px'},'Work and parts'),le.el,h('div',{style:'margin-top:12px'},tot)),
-    field('Internal notes',f.no)],[
+    sect('Customer and vehicle',pk.el),
+    sect('Status',f.st),
+    sect('Job details',h('div',{class:'grid'},field('Date',f.dt),field('Odometer in (km)',f.od),field('Technician',f.te,'full'),isOwner()&&!j&&S.branches.length>1&&field('Branch',f.br,'full'),field('Customer complaint / work requested',f.co,'full'))),
+    sect('Work and parts',[le.el,tot]),
+    sect('Advance payment',[h('div',{class:'grid'},field('Amount received',f.ad)),f.am,hasInv&&h('p',{class:'muted small',style:'margin:0'},'The invoice has been made. Change payments on the invoice.')]),
+    sect('Notes',f.no)],[
     h('button',{class:'btn primary',onclick:safe(async()=>{await persist();sh.close();toast('Job card saved')})},'Save'),
-    h('button',{class:'btn',onclick:safe(async()=>{const o=await persist();sh.close();if(o.invoiceId&&byId(S.invoices,o.invoiceId)){invoiceSheet(byId(S.invoices,o.invoiceId));return}invoiceSheet(null,o)})},ex?'Open invoice':'Make invoice'),
-    j&&h('button',{class:'btn',onclick:safe(async()=>{const o=build();await makePdf('job',o)})},'PDF'),
+    j&&h('button',{class:'btn',onclick:safe(async e=>{const b=e.currentTarget;b.disabled=true;try{const o=await persist();const inv=ex||await makeInvoice(o);sh.close();invoiceSheet(inv)}finally{b.disabled=false}})},ex?'Open invoice':'Make invoice'),
+    j&&h('button',{class:'btn',onclick:safe(async()=>{const o=build();await makePdf('job',o)})},'Job card PDF'),
     j&&canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(j.invoiceId&&byId(S.invoices,j.invoiceId))throw new Error('Delete the invoice first.');await DB.del(S.profile.companyId,'jobs',j.id)},{close:()=>sh.close()})]]);
 }
-function invoiceSheet(inv,fromJob){
-  if(!S.branches.length){toast('Add a branch in Settings first');return}
-  const init=Object.assign({customerId:'',vehicleId:''},inv||(fromJob?{customerId:fromJob.customerId,vehicleId:fromJob.vehicleId}:{}));
-  const pk=cvPicker(init);
-  const pay=inv?(inv.payments||[]).slice():[];
-  const f={dt:inp(inv?inv.date:today(),{type:'date'}),di:inp(inv?inv.discount:'',{type:'number',inputmode:'decimal',min:0,step:'any'}),tx:inp(inv?inv.taxRate:S.company.taxRate,{type:'number',inputmode:'decimal',min:0,step:'any'}),no:area(inv?inv.notes:''),br:select(S.branches.map(b=>[b.id,b.name]),inv?inv.branchId:(fromJob?fromJob.branchId:branchForNew()),{disabled:!isOwner()||!!inv||!!fromJob})};
-  const tot=h('div',{class:'totals'}),payBox=h('div'),status=h('span',{class:'chip'});
-  const le=linesEditor(inv?inv.lines:(fromJob?fromJob.lines:[]),()=>upd());
+async function makeInvoice(j){
+  if(!j.lines||!j.lines.length)throw new Error('Add work or parts to the job card first.');
+  const cid=S.profile.companyId,b=brOf(j.branchId),n=await DB.next(cid,j.branchId,'invoice');
+  const pay=j.advance&&num(j.advance.amount)>0?[{date:j.advance.date||today(),amount:num(j.advance.amount),method:j.advance.method||'Cash'}]:[];
+  const rate=num(S.company.taxRate),t=totals(j.lines,0,rate);
+  const inv={id:newId(),branchId:j.branchId,number:'INV-'+(b?b.code:'X')+'-'+String(n).padStart(4,'0'),jobId:j.id,customerId:j.customerId,vehicleId:j.vehicleId,date:today(),lines:j.lines,discount:0,taxRate:rate,notes:'',payments:pay,total:t.total,createdAt:Date.now()};
+  await DB.put(cid,'invoices',inv);
+  await DB.put(cid,'jobs',Object.assign({},j,{invoiceId:inv.id}));
+  toast('Invoice '+inv.number+' made');
+  return inv;
+}
+function invoiceSheet(inv){
+  const pay=(inv.payments||[]).slice();
+  const cu=custOf(inv.customerId),ve=vehOf(inv.vehicleId),jb=inv.jobId?byId(S.jobs,inv.jobId):null;
+  const f={dt:inp(inv.date,{type:'date'}),di:inp(inv.discount||'',{type:'number',inputmode:'decimal',min:0,step:'any'}),tx:inp(inv.taxRate,{type:'number',inputmode:'decimal',min:0,step:'any'}),no:area(inv.notes)};
+  const tot=h('div',{class:'totals'}),payBox=h('div'),status=h('span',{class:'chip'}),sum=h('div',{class:'sum'});
+  const le=linesEditor(inv.lines,()=>upd());
   const cur=()=>({lines:le.get(),discount:f.di.value,taxRate:f.tx.value,payments:pay});
   const upd=()=>{const c=cur(),t=totals(c.lines,c.discount,c.taxRate),p=paidOf(c);
     tot.replaceChildren(...[h('div',null,h('span',null,'Subtotal'),h('span',{class:'num'},money(t.sub))),t.disc>0&&h('div',null,h('span',null,'Discount'),h('span',{class:'num'},'-'+money(t.disc))),t.tax>0&&h('div',null,h('span',null,'Tax'),h('span',{class:'num'},money(t.tax))),h('div',{class:'gt'},h('span',null,'Total'),h('span',{class:'num'},money(t.total))),p>0&&h('div',null,h('span',null,'Paid'),h('span',{class:'num'},money(p))),h('div',{style:'font-weight:700'},h('span',null,'Balance'),h('span',{class:'num'},money(Math.max(0,t.total-p))))].filter(Boolean));
+    const bal=Math.max(0,t.total-p);sum.replaceChildren(h('div',null,h('small',null,'Total'),h('b',null,money(t.total))),h('div',null,h('small',null,'Paid'),h('b',null,money(p))),h('div',{class:'due'+(bal<=0?' paid':'')},h('small',null,'Balance'),h('b',null,money(bal))));due=bal;
     const st=invStatus(c);status.textContent=st;status.className='chip '+sChip(st);
-    payBox.replaceChildren(...pay.map((p,i)=>h('div',{class:'pay'},h('span',null,fmtDate(p.date)+' · '+p.method),h('span',null,h('b',{class:'num'},money(p.amount)),' ',h('button',{type:'button',class:'x',style:'width:28px;height:28px;font-size:1.1rem','aria-label':'Remove payment',onclick:()=>{pay.splice(i,1);upd()}},'×')))));
+    payBox.replaceChildren(...(pay.length?pay.map((p,i)=>h('div',{class:'pay'},h('span',null,fmtDate(p.date)+' · '+p.method),h('span',null,h('b',{class:'num'},money(p.amount)),' ',h('button',{type:'button',class:'x',style:'width:28px;height:28px;font-size:1.1rem','aria-label':'Remove payment',onclick:()=>{pay.splice(i,1);upd()}},'×')))):[h('p',{class:'muted small',style:'margin:0'},'No payments yet.')]));
   };
-  const pa={a:inp('',{type:'number',inputmode:'decimal',min:0,step:'any',placeholder:'Amount','aria-label':'Payment amount'}),m:select(['Cash','Card','Bank transfer','Cheque','Other'],'Cash',{'aria-label':'Method'})};
-  const addPay=h('button',{type:'button',class:'btn sm',onclick:()=>{const a=num(pa.a.value);if(a<=0){toast('Type the amount received');return}pay.push({date:today(),amount:a,method:pa.m.value});pa.a.value='';upd()}},'Add payment');
-  const build=()=>{if(!pk.cs.value)throw new Error('Choose a customer.');const c=cur();if(!c.lines.length)throw new Error('Add at least one line.');const t=totals(c.lines,c.discount,c.taxRate);
-    return Object.assign({},inv,{id:inv?inv.id:newId(),branchId:inv?inv.branchId:f.br.value,jobId:inv?inv.jobId:(fromJob?fromJob.id:''),customerId:pk.cs.value,vehicleId:pk.vs.value,date:f.dt.value||today(),lines:c.lines,discount:num(c.discount),taxRate:num(c.taxRate),notes:f.no.value.trim(),payments:pay,total:t.total,createdAt:inv?inv.createdAt:Date.now()})};
-  const persist=async()=>{const o=build();if(!inv){const b=brOf(o.branchId);o.number='INV-'+(b?b.code:'X')+'-'+String(await DB.next(S.profile.companyId,o.branchId,'invoice')).padStart(4,'0')}await DB.put(S.profile.companyId,'invoices',o);if(o.jobId){const jb=byId(S.jobs,o.jobId);if(jb&&jb.invoiceId!==o.id)await DB.put(S.profile.companyId,'jobs',Object.assign({},jb,{invoiceId:o.id}))}return o};
-  const sh=openSheet(inv?inv.number:'New invoice',[
-    h('div',null,status),
-    pk.el,
-    h('div',{class:'grid'},field('Date',f.dt),isOwner()&&!inv&&!fromJob&&S.branches.length>1&&field('Branch',f.br),field('Discount',f.di),field('Tax %',f.tx)),
-    h('div',null,h('h2',{style:'font-size:1rem;margin-bottom:8px'},'Items'),le.el,h('div',{style:'margin-top:12px'},tot)),
-    h('div',null,h('h2',{style:'font-size:1rem;margin-bottom:8px'},'Payments'),payBox,h('div',{style:'display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px'},pa.a,pa.m,addPay)),
-    field('Note on invoice',f.no)],[
+  let due=0;
+  const pa={a:inp('',{type:'number',inputmode:'decimal',min:0,step:'any',placeholder:'Amount','aria-label':'Payment amount'}),m:pills(METHODS,'Cash')};
+  const addPay=h('button',{type:'button',class:'btn sm',onclick:()=>{const a=num(pa.a.value);if(a<=0){toast('Type the amount received');return}pay.push({date:today(),amount:a,method:pa.m.value});pa.a.value='';upd()}},'Add payment'),payFull=h('button',{type:'button',class:'btn sm',onclick:()=>{pa.a.value=due>0?String(due):''}},'Full balance');
+  const build=()=>{const c=cur();if(!c.lines.length)throw new Error('Add at least one line.');const t=totals(c.lines,c.discount,c.taxRate);
+    return Object.assign({},inv,{date:f.dt.value||today(),lines:c.lines,discount:num(c.discount),taxRate:num(c.taxRate),notes:f.no.value.trim(),payments:pay,total:t.total})};
+  const persist=async()=>{const o=build();await DB.put(S.profile.companyId,'invoices',o);return o};
+  const sh=openSheet(inv.number,[
+    sum,
+    sect('Invoice',[h('div',null,status),h('dl',{class:'kv'},h('dt',null,'Customer'),h('dd',null,cu?cu.name:'-'),h('dt',null,'Vehicle'),h('dd',null,vLabel(ve)||'-'),jb&&h('dt',null,'Job card'),jb&&h('dd',null,jb.number)),h('div',{class:'grid'},field('Date',f.dt),field('Tax %',f.tx),field('Discount',f.di))]),
+    sect('Items',[le.el,tot]),
+    sect('Payments',[payBox,h('div',{style:'display:grid;grid-template-columns:1fr auto;gap:8px'},pa.a,payFull),pa.m,h('button',{type:'button',class:'btn sm primary',onclick:()=>addPay.click()},'+ Add payment')]),
+    sect('Note',f.no)],[
     h('button',{class:'btn primary',onclick:safe(async()=>{await persist();sh.close();toast('Invoice saved')})},'Save'),
-    h('button',{class:'btn',onclick:safe(async()=>{const o=await persist();await makePdf('invoice',o);sh.close()})},'Save and PDF'),
-    inv&&canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(inv.jobId){const jb=byId(S.jobs,inv.jobId);if(jb)await DB.put(S.profile.companyId,'jobs',Object.assign({},jb,{invoiceId:''}))}await DB.del(S.profile.companyId,'invoices',inv.id)},{close:()=>sh.close()})]]);
+    h('button',{class:'btn',onclick:safe(async()=>{const o=await persist();await makePdf('invoice',o);sh.close()})},'Invoice PDF'),
+    canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(inv.jobId){const j2=byId(S.jobs,inv.jobId);if(j2)await DB.put(S.profile.companyId,'jobs',Object.assign({},j2,{invoiceId:''}))}await DB.del(S.profile.companyId,'invoices',inv.id)},{close:()=>sh.close()})]]);
   upd();
 }
 
