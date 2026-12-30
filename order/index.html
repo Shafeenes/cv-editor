@@ -48,7 +48,7 @@ textarea.inp{min-height:76px;resize:vertical}
 .demo{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:.84rem;margin-top:14px}
 /* shell */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--brand-d);color:#fff;display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
-.top .logo{background:#fff;color:var(--brand-d)}
+.top .logo{background:none;color:#fff;border-radius:0}
 .top .co{font-weight:700;line-height:1.1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top select{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;min-height:36px;max-width:42vw;padding:0 8px}
 .top select option{color:#15233a}
@@ -118,7 +118,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--brand-d);color:#fff;padding:10px 16px;border-radius:10px;z-index:90;max-width:90vw}
 @media (min-width:900px){.toast{bottom:24px}}
 .logoprev{width:96px;height:60px;border:1px solid var(--line);border-radius:8px;background:#fff;display:grid;place-items:center;overflow:hidden}.logoprev img{max-width:100%;max-height:100%;object-fit:contain}
-.logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit;display:block}.top .logo{padding:3px;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit;display:block}.top .logo{padding:0;overflow:visible;width:auto;max-width:120px;height:38px}.top .logo img{width:auto;max-width:100%;height:100%}
 .kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;font-size:.92rem}
 .kv dt{color:var(--muted)}.kv dd{margin:0;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -237,6 +237,8 @@ function localStore(){
 function firebaseStore(){
   firebase.initializeApp(FIREBASE_CONFIG);
   const A=firebase.auth(),F=firebase.firestore();
+  try{F.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+  const bg=p=>{p.catch(e=>{console.error(e);toast('Could not save to the server. Check your internet.')});return Promise.resolve()};
   const co=cid=>F.collection('companies').doc(cid);
   const mkUser=u=>u?{uid:u.uid,email:(u.email||'').toLowerCase()}:null;
   const snap=d=>d.docs.map(x=>x.data());
@@ -252,9 +254,9 @@ function firebaseStore(){
     watchCompany(cid,cb){return co(cid).onSnapshot(d=>{if(!d.exists){co(cid).set(Object.assign({},COMPANY_DEFAULTS,{id:cid,name:'Al Ameen Curtain Palace'}),{merge:true}).catch(e=>cb(null,e));return}cb(d.data())},e=>{console.error(e);cb(null,e)})},
     putCompany(cid,o){return co(cid).set(o,{merge:true})},
     watchCol(cid,c,branchId,cb){let q=co(cid).collection(c);if(branchId&&c!=='branches'&&c!=='customers'&&c!=='products')q=q.where('branchId','==',branchId);return q.onSnapshot(d=>cb(snap(d)),e=>console.error(e))},
-    put(cid,c,o){return co(cid).collection(c).doc(o.id).set(JSON.parse(JSON.stringify(o)))},
-    del(cid,c,id){return co(cid).collection(c).doc(id).delete()},
-    next(cid,branchId,type){const ref=co(cid).collection('counters').doc(branchId+'_'+type);return F.runTransaction(async t=>{const d=await t.get(ref);const n=(d.exists?d.data().n:0)+1;t.set(ref,{n});return n})},
+    put(cid,c,o){return bg(co(cid).collection(c).doc(o.id).set(JSON.parse(JSON.stringify(o))))},
+    del(cid,c,id){return bg(co(cid).collection(c).doc(id).delete())},
+    next(cid,branchId,type){const a=type==='order'?S.orders:S.invoices;return Promise.resolve(a.reduce((m,x)=>Math.max(m,parseInt(String(x.number||'').replace(/\D+/g,'').slice(-6))||0),0)+1)},
   };
 }
 let DB=null;
@@ -305,6 +307,14 @@ function openSheet(title,body,footer){
 function delBtn(label,fn,sh){
   let armed=false;const b=h('button',{class:'btn danger',onclick:safe(async()=>{if(!armed){armed=true;b.textContent='Tap again to delete';setTimeout(()=>{armed=false;b.textContent=label},3500);return}await fn();sh.close();toast('Deleted')})},label);return b;
 }
+
+/* shared form helpers */
+const CID=()=>S.profile.companyId;
+const put=(coll,o)=>DB.put(CID(),coll,o);
+function saveBtn(label,fn,cls){return h('button',{class:'btn '+(cls||'primary'),onclick:safe(fn)},label)}
+function saveClose(coll,make,msg,done){return saveBtn('Save',async()=>{const o=await make();put(coll,o);topSheet.close();toast(msg||'Saved');if(done)done(o)})}
+const topSheet={close:()=>{const t=SHEETS[SHEETS.length-1];if(t)t.shut()}};
+function delFoot(coll,id,check){return canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(check)await check();DB.del(CID(),coll,id)},topSheet)]}
 /* ============ State ============ */
 const S={user:null,profile:null,company:null,branches:[],customers:[],products:[],orders:[],invoices:[],route:'home',branchId:'',q:'',filter:'all',unsubs:[],};
 const isOwner=()=>S.profile&&S.profile.role==='owner';
@@ -330,6 +340,7 @@ async function boot(){
       await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');
       await Promise.all(['auth','firestore'].map(m=>loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-'+m+'-compat.js')));
       DB=firebaseStore();
+      setTimeout(()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(()=>{}),2500);
     }else DB=localStore();
   }catch(e){$('#root').replaceChildren(h('div',{class:'auth'},h('div',{class:'card'},h('h2',null,'Could not start'),h('p',{class:'muted'},'The sign-in service did not load. Check your internet and refresh.'))));return}
   DB.auth.onChange(safe(onUser));
@@ -491,9 +502,9 @@ function customerSheet(c,done){
   }
   const make=()=>{if(!f.n.value.trim())throw new Error('Customer name is required.');return Object.assign({},c,{id:c?c.id:newId(),name:f.n.value.trim(),phone:f.p.value.trim(),email:f.e.value.trim(),address:f.a.value.trim(),notes:f.no.value.trim(),createdAt:c?c.createdAt:Date.now()})};
   const sh=openSheet(c?'Customer':'New customer',body,[
-    h('button',{class:'btn primary',onclick:safe(async()=>{const o=make();await DB.put(S.profile.companyId,'customers',o);sh.close();toast('Saved');if(done)done(o)})},'Save'),
-    !c&&!done&&h('button',{class:'btn',onclick:safe(async()=>{const o=make();await DB.put(S.profile.companyId,'customers',o);sh.close();orderSheet(null,{customerId:o.id,site:o.address})})},'Save and add order'),
-    c&&canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(S.orders.some(o=>o.customerId===c.id))throw new Error('This customer has orders, so it cannot be deleted.');await DB.del(S.profile.companyId,'customers',c.id)},{close:()=>sh.close()})]]);
+    saveClose('customers',make,'Saved',done),
+    !c&&!done&&saveBtn('Save and add order',async()=>{const o=make();put('customers',o);sh.close();orderSheet(null,{customerId:o.id,site:o.address})},''),
+    c&&delFoot('customers',c.id,()=>{if(S.orders.some(o=>o.customerId===c.id))throw new Error('This customer has orders, so it cannot be deleted.')})]);
 }
 function productSheet(p,done){
   const f={n:inp(p&&p.name),t:pills([['area','Per sq ft'],['unit','Per piece or metre']],p?p.type:'area',{onchange:()=>sync()}),pr:inp(p&&p.price,{type:'number',inputmode:'decimal',min:0,step:'any'}),u:inp(p&&p.unit||'piece',{list:'cs-units',autocomplete:'off'}),st:inp(p&&p.stock,{type:'number',inputmode:'decimal',step:'any',placeholder:'Optional'}),ms:inp(p&&p.minStock,{type:'number',inputmode:'decimal',step:'any',placeholder:'Optional'})};
@@ -507,8 +518,8 @@ function productSheet(p,done){
       if(S.products.some(x=>x.id!==(p&&p.id)&&x.name.toLowerCase()===f.n.value.trim().toLowerCase()))throw new Error('A product with this name already exists.');
       const a=f.t.value==='area';
       const o=Object.assign({},p,{id:p?p.id:newId(),name:f.n.value.trim(),type:f.t.value,price:num(f.pr.value),unit:a?'':(f.u.value.trim()||'piece'),stock:a?'':f.st.value.trim(),minStock:a?'':f.ms.value.trim()});
-      await DB.put(S.profile.companyId,'products',o);sh.close();toast('Saved');if(done)done(o)})},'Save'),
-    p&&canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{await DB.del(S.profile.companyId,'products',p.id)},{close:()=>sh.close()})]]);
+      await DB.put(CID(),'products',o);sh.close();toast('Saved');if(done)done(o)})},'Save'),
+    p&&delFoot('products',p.id)]);
   sync();
 }
 function linesEditor(lines,onChange){
@@ -555,7 +566,7 @@ function orderSheet(o,pre){
     const r=Object.assign({},o,{id:o?o.id:newId(),branchId:o?o.branchId:f.br.value,customerId:cs.value,status:f.st.value,date:f.dt.value||today(),fitDate:f.fd.value,site:f.si.value.trim(),notes:f.no.value.trim(),lines:le.get(),createdAt:o?o.createdAt:Date.now()});
     if(!hasInv){const a=num(f.ad.value);r.advance=a>0?{amount:a,method:f.am.value,date:(o&&o.advance&&o.advance.date)||today()}:null}
     return r};
-  const persist=async()=>{const r=build();if(!o){const b=brOf(r.branchId);r.number='OR-'+(b&&b.code?b.code+'-':'')+String(await DB.next(S.profile.companyId,r.branchId,'order')).padStart(4,'0')}await DB.put(S.profile.companyId,'orders',r);return r};
+  const persist=async()=>{const r=build();if(!o){const b=brOf(r.branchId);r.number='OR-'+(b&&b.code?b.code+'-':'')+String(await DB.next(CID(),r.branchId,'order')).padStart(4,'0')}await DB.put(CID(),'orders',r);return r};
   const ex=hasInv?byId(S.invoices,o.invoiceId):null;
   const sh=openSheet(o?o.number:'New order',[
     sect('Customer',[cs,h('div',null,newCust)]),
@@ -567,11 +578,11 @@ function orderSheet(o,pre){
     h('button',{class:'btn primary',onclick:safe(async()=>{await persist();sh.close();toast('Order saved')})},'Save'),
     o&&h('button',{class:'btn',onclick:safe(async e=>{const b=e.currentTarget;b.disabled=true;try{const r=await persist();const inv=ex||await makeInvoice(r);sh.close();invoiceSheet(inv)}finally{b.disabled=false}})},ex?'Open invoice':'Make invoice'),
     o&&h('button',{class:'btn',onclick:safe(async()=>{await makePdf('order',build())})},'Order PDF'),
-    o&&canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(o.invoiceId&&byId(S.invoices,o.invoiceId))throw new Error('Delete the invoice first.');await DB.del(S.profile.companyId,'orders',o.id)},{close:()=>sh.close()})]]);
+    o&&delFoot('orders',o.id,()=>{if(o.invoiceId&&byId(S.invoices,o.invoiceId))throw new Error('Delete the invoice first.')})]);
 }
 async function makeInvoice(j){
   if(!j.lines||!j.lines.length)throw new Error('Add at least one item to the order first.');
-  const cid=S.profile.companyId,b=brOf(j.branchId),n=await DB.next(cid,j.branchId,'invoice');
+  const cid=CID(),b=brOf(j.branchId),n=await DB.next(cid,j.branchId,'invoice');
   const pay=j.advance&&num(j.advance.amount)>0?[{date:j.advance.date||today(),amount:num(j.advance.amount),method:j.advance.method||'Cash'}]:[];
   const rate=num(S.company.taxRate),t=totals(j.lines,0,rate);
   const inv={id:newId(),branchId:j.branchId,number:'INV-'+(b&&b.code?b.code+'-':'')+String(n).padStart(4,'0'),jobId:j.id,customerId:j.customerId,site:j.site||'',date:today(),lines:j.lines,discount:0,taxRate:rate,notes:'',payments:pay,total:t.total,createdAt:Date.now()};
@@ -598,7 +609,7 @@ function invoiceSheet(inv){
   const addPay=h('button',{type:'button',class:'btn sm',onclick:()=>{const a=num(pa.a.value);if(a<=0){toast('Type the amount received');return}pay.push({date:today(),amount:a,method:pa.m.value});pa.a.value='';upd()}},'Add payment'),payFull=h('button',{type:'button',class:'btn sm',onclick:()=>{pa.a.value=due>0?String(due):''}},'Full balance');
   const build=()=>{const c=cur();if(!c.lines.length)throw new Error('Add at least one line.');const t=totals(c.lines,c.discount,c.taxRate);
     return Object.assign({},inv,{date:f.dt.value||today(),lines:c.lines,discount:num(c.discount),taxRate:num(c.taxRate),notes:f.no.value.trim(),payments:pay,total:t.total})};
-  const persist=async()=>{const o=build();await DB.put(S.profile.companyId,'invoices',o);return o};
+  const persist=async()=>{const o=build();await DB.put(CID(),'invoices',o);return o};
   const sh=openSheet(inv.number,[
     sum,
     sect('Invoice',[h('div',null,status),h('dl',{class:'kv'},h('dt',null,'Customer'),h('dd',null,cu?cu.name:'-'),jb&&h('dt',null,'Order'),jb&&h('dd',null,jb.number)),h('div',{class:'grid'},field('Date',f.dt),field('Tax %',f.tx),field('Discount',f.di))]),
@@ -607,7 +618,7 @@ function invoiceSheet(inv){
     sect('Note',f.no)],[
     h('button',{class:'btn primary',onclick:safe(async()=>{await persist();sh.close();toast('Invoice saved')})},'Save'),
     h('button',{class:'btn',onclick:safe(async()=>{const o=await persist();await makePdf('invoice',o);sh.close()})},'Invoice PDF'),
-    canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(inv.jobId){const j2=byId(S.orders,inv.jobId);if(j2)await DB.put(S.profile.companyId,'orders',Object.assign({},j2,{invoiceId:''}))}await DB.del(S.profile.companyId,'invoices',inv.id)},{close:()=>sh.close()})]]);
+    canDelete()&&[h('span',{class:'sp'}),delBtn('Delete',async()=>{if(inv.jobId){const j2=byId(S.orders,inv.jobId);if(j2)await DB.put(CID(),'orders',Object.assign({},j2,{invoiceId:''}))}await DB.del(CID(),'invoices',inv.id)},{close:()=>sh.close()})]]);
   upd();
 }
 
