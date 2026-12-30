@@ -623,23 +623,23 @@ async function makePdf(kind,r){
   const F=(b,s)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(s)};
   const fm=v=>{try{return new Intl.NumberFormat('en',{minimumFractionDigits:2,maximumFractionDigits:2}).format(v)}catch(e){return v.toFixed(2)}};
   const cy=co.currency||'',fc=v=>cy+' '+fm(v);
-  fl(GD);d.rect(0,0,W,7,'F');
-  /* header left: small logo or shop name, then contact lines */
-  let ly=34,showName=true,lx=M;
-  if(co.logo){try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=co.logo});const wide=im.width/im.height>2.2,k=Math.min((wide?105:44)/im.width,40/im.height),lw=im.width*k,lh=im.height*k;d.addImage(co.logo,co.logo.startsWith('data:image/png')?'PNG':'JPEG',M,ly,lw,lh);lx=M+lw+10;ly+=lh;if(wide)showName=false}catch(e){}}
-  if(showName){F(1,15);tc(DK);if(lx>M)T(co.name,lx,ly-14);else{T(co.name,M,ly+8);ly+=22}}
-  /* header right: title, number, date, status */
-  F(1,22);tc(DK);T(kind==='invoice'?'INVOICE':'ORDER',R,52,{align:'right'});
-  F(1,11);tc(GDT);T(r.number||'',R,70,{align:'right'});
-  F(0,9);tc(GR);T('Date: '+fmtDate(r.date),R,84,{align:'right'});
-  const st=kind==='order'?r.status:invStatus(r);F(1,8.5);const sw=d.getTextWidth(st)+16;fl(SOFT);dc(GD);d.setLineWidth(.6);d.roundedRect(R-sw,92,sw,16,8,8,'FD');tc(DK);T(st,R-sw/2,103,{align:'center'});
-  y=Math.max(ly,110)+14;
-  /* contact strip */
-  const ph=co.phone||br.phone,ci=[['ADDRESS',[co.address,co.taxNo?'Tax no: '+co.taxNo:''].filter(Boolean).join('\n'),185],['PHONE',ph,95],['EMAIL',co.email,170]].filter(c=>c[1]);
-  F(0,8.5);const cl=ci.map(c=>d.splitTextToSize(c[1],c[2]).slice(0,4)),sh=Math.max(...cl.map(a=>a.length),1)*11+26;
-  fl(SOFT);d.roundedRect(M,y,R-M,sh,6,6,'F');fl(GD);d.rect(M,y+6,2.5,sh-12,'F');
-  let cx=M+14;ci.forEach((c,k)=>{F(1,7);tc(GR);T(c[0],cx,y+15);F(0,8.5);tc(DK);cl[k].forEach((l,i)=>T(l,cx,y+27+i*11));cx+=c[2]+14});
-  y+=sh+16;
+  fl(GD);d.rect(0,0,W,6,'F');
+  /* logo (or shop name) on the left, contact details on the right */
+  let lx=M,lh=0,showName=true;
+  if(co.logo){try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=co.logo});const k=Math.min(150/im.width,50/im.height);lh=im.height*k;d.addImage(co.logo,co.logo.startsWith('data:image/png')?'PNG':'JPEG',M,26,im.width*k,lh);if(im.width/im.height>2.2)showName=false;else lx=M+im.width*k+10}catch(e){}}
+  if(showName){F(1,16);tc(DK);T(co.name,lx,lh?26+lh/2+5:48)}
+  F(0,8.5);tc(GR);
+  const ph=co.phone||br.phone,cl=[...(co.address?d.splitTextToSize(co.address,210):[]),ph,co.email,co.taxNo?'Tax no: '+co.taxNo:''].filter(Boolean);
+  cl.forEach((l,i)=>T(l,R,38+i*12,{align:'right'}));
+  /* dark title band */
+  const hb=Math.max(92,38+cl.length*12+6,26+lh+10);
+  fl(DK);d.rect(0,hb,W,36,'F');
+  F(1,17);tc([255,255,255]);const ttl=kind==='invoice'?'INVOICE':'ORDER';T(ttl,M,hb+24);
+  const st=kind==='order'?r.status:invStatus(r);F(1,8);const sw=d.getTextWidth(st)+14;fl(GD);d.roundedRect(M+d.getTextWidth(ttl)*17/8+14,hb+11,sw,15,7.5,7.5,'F');tc(DK);
+  T(st,M+d.getTextWidth(ttl)*17/8+14+sw/2,hb+21.5,{align:'center'});
+  F(0,9);tc([220,215,205]);T('Date: '+fmtDate(r.date),R,hb+22,{align:'right'});
+  F(1,10);tc([232,200,130]);T(r.number||'',R-d.getTextWidth('Date: '+fmtDate(r.date))*9/10-16,hb+22,{align:'right'});
+  y=hb+36+18;
   /* customer and site cards */
   const L=[cu.name,cu.phone,cu.email].filter(Boolean),Rr=[...d.splitTextToSize(r.site||'-',215),r.fitDate?'Fitting: '+fmtDate(r.fitDate):''].filter(Boolean);
   const ch=Math.max(L.length,Rr.length)*13+30,cw=(R-M-12)/2;
